@@ -343,13 +343,15 @@ main:focus { outline: none; }
 /* optional illustrative photo (config.js heroPhoto; README, section 8). It sits in a frame in the right-hand column,
    so no text is ever laid over it; the "before you travel" card then runs as a bar under both columns. */
 .hero__visual { position: relative; margin: 0; }
-.hero__visual picture { display: block; }
+.hero__visual picture { display: block; position: relative; }
 .hero__visual img {
   display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 22px;
   background: var(--teal-850); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .55);
 }
-.hero__visual::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(227, 201, 143, .35); pointer-events: none; }
-.hero__photo-label { position: absolute; z-index: 1; right: 14px; bottom: 14px; margin: 0; padding: 3px 12px; border-radius: 999px; background: rgba(6, 37, 33, .82); color: var(--on-dark); font-size: 1rem; line-height: 1.5; }
+.hero__visual picture::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 22px; box-shadow: inset 0 0 0 1px rgba(227, 201, 143, .35); pointer-events: none; }
+/* "Illustrative photo": a quiet caption under the frame, kept as small and muted as the site's floor allows
+   (16px, AA contrast) — a label nobody can read doesn't disclose anything (README, section 8). */
+.hero__photo-label { margin: 8px 6px 0 0; color: #a3bfb8; font-size: 1rem; line-height: 1.4; letter-spacing: .02em; text-align: right; }
 /* phones and tablets: the photo comes first, so it is on the first screen */
 @media (max-width: 979px) {
   .hero--photo { padding-top: 24px; }
@@ -550,6 +552,11 @@ main:focus { outline: none; }
 .hcard__name { font-size: 1.625rem; font-weight: 500; line-height: 1.15; margin-bottom: .2em; }
 .hcard__local { color: var(--muted); margin-bottom: .7em; }
 .status { display: inline-block; font-size: 1rem; font-weight: 600; padding: 3px 12px; border-radius: 999px; background: var(--teal-50); color: var(--teal-900); border: 1px solid var(--teal-100); }
+.status--planned { background: transparent; color: var(--muted); border: 1px dashed var(--line-strong); }
+/* planned cities (hospitals.planned): set apart from the hospitals we can help you reach */
+.planned { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--line); }
+.planned > .subhead { margin-top: 40px; }
+.planned__intro { color: var(--muted); max-width: 64ch; margin: 12px 0 28px; }
 .hcard__label { display: flex; align-items: center; gap: .4em; font-family: var(--sans); font-size: 1.0625rem; font-weight: 700; margin: 1.2em 0 .5em; }
 .hcard__best { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 16px; }
 .honest { background: var(--white); border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 4px 18px 12px; margin-top: 16px; }

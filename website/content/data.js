@@ -150,6 +150,36 @@ window.MB_DATA = {
       url: "https://www.rjh.com.cn/",
       status: "listed"
     },
+    fudan2022: {
+      text: "Fudan University Hospital Management Institute — China Hospital Rankings, 2022 edition (published November 2023): overall top ten, as reported by The Paper (thepaper.cn) on 25 November 2023.",
+      url: "https://www.thepaper.cn/newsDetail_forward_25427491",
+      status: "listed"
+    },
+    fudan2023: {
+      text: "Fudan University Hospital Management Institute — China Hospital Rankings, 2023 edition (published November 2024): 100 hospitals in five tiers of 20 (A++++ to A); hospitals in the same tier are not ranked against each other.",
+      url: "https://rank.cn-healthcare.com/fudan/national-general/year/2023",
+      status: "listed"
+    },
+    fahsysu: {
+      text: "The First Affiliated Hospital, Sun Yat-sen University — hospital profile (founding year, grade). The official site could not be opened when this was written.",
+      url: "http://www.gzsums.net/",
+      status: "confirm"
+    },
+    gdpilot: {
+      text: "Guangdong Provincial People’s Government — first 25 hospitals in Guangdong’s international medical services pilot, announced 26 March 2026 (pilot period 2026–2027; who it serves).",
+      url: "https://www.gd.gov.cn/gdywdt/bmdt/content/post_4875413.html",
+      status: "listed"
+    },
+    hkuszh: {
+      text: "The University of Hong Kong–Shenzhen Hospital — profile on the Shenzhen Municipal Government website (opening, management model, beds, ACHS accreditation, Grade 3A, International Medical Center, package pricing); also the University of Hong Kong’s page on the hospital (mainlandaffairs.hku.hk/hkuszh).",
+      url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html",
+      status: "listed"
+    },
+    wch: {
+      text: "West China Hospital, Sichuan University — official English website (founding, beds, 2025 patient numbers, listed specialties, International Medical Center).",
+      url: "https://wchscu.cn/about_us.html",
+      status: "listed"
+    },
     flights: {
       text: "Approximate direct flight times from airline timetables. Schedules change — check when booking.",
       url: "",

@@ -96,7 +96,7 @@ window.MB_CONTENT["zh-CN"] = {
     ],
     verify: "您不必相信我们的承诺。您可以核实我们的流程。",
     // The photo itself is set in config.js (heroPhoto). It is illustrative only — never present the people in it as our team.
-    photoLabel: "示意图"    // shown on the photo; required whenever there is one
+    photoLabel: "示意图"    // shown under the photo; required whenever there is one
   },
 
   empathy: {
@@ -300,7 +300,8 @@ window.MB_CONTENT["zh-CN"] = {
     statuses: {
       public: "公开信息",
       contact: "可协助联系的医院",
-      partner: "正式合作——已签书面协议"
+      partner: "正式合作——已签书面协议",
+      planned: "拟覆盖城市 · 尚未开通"
     },
     chooser: {
       title: "哪座城市适合您？",
@@ -404,7 +405,61 @@ window.MB_CONTENT["zh-CN"] = {
         alsoInCity: "山东省立医院（心血管、神经内科、老年医学和器官移植见长；英语服务有限）和山东大学第二医院。",
         source: { label: "www.qiluhospital.com", url: "https://www.qiluhospital.com/" }
       }
-    ]
+    ],
+    // Planned cities (client decision, December 2026): Guangzhou, Shenzhen and Chengdu are in the form, but we don’t
+    // coordinate care there yet. One major hospital per city, from public information only: every fact needs a source
+    // in data.js, no “world-class” or “best”, and nothing that implies we can arrange care there.
+    planned: {
+      title: "拟覆盖城市：广州、深圳、成都",
+      intro: "这三座城市我们目前还不能协调就医 [TO BE IMPLEMENTED]。为了让您了解当地的医疗条件，下面每座城市介绍一家大型医院，信息全部来自公开资料。您现在就可以在[咨询表单](#contact)里选择这些城市，我们会如实告诉您在当地能做什么、不能做什么。",
+      list: [
+        {
+          id: "fahsysu", city: "guangzhou", cityName: "广州", status: "planned",
+          name: "中山大学附属第一医院（中山一院）", localName: "中山大学附属第一医院",
+          known: [
+            "始建于 1910 年，三级甲等综合医院。[^fahsysu]",
+            "在 2024 年 11 月发布的复旦版《中国医院排行榜》中进入最高等级（A++++）。该等级共 20 家医院，彼此不分先后。[^fudan2023]"
+          ],
+          international: "2026 年 3 月入选广东省首批 25 家国际医疗服务试点医院（试点期 2026–2027 年）。试点面向港澳台居民、外籍人士和海外华人等自费或持有国际商业保险的人群。[^gdpilot]",
+          honest: [
+            "以上信息只来自公开资料。我们目前还不能协助您联系这家医院。"
+          ],
+          alsoInCity: "广东省人民医院、中山大学肿瘤防治中心、中山大学中山眼科中心（眼科）。",
+          source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
+        },
+        {
+          id: "hkuszh", city: "shenzhen", cityName: "深圳", status: "planned",
+          name: "香港大学深圳医院（港大深圳医院）", localName: "香港大学深圳医院",
+          known: [
+            "2012 年 7 月开业。由深圳市政府全额投资、引进香港大学现代化管理模式的公立医院，床位 2,000 张。[^hkuszh]",
+            "2015 年 9 月通过澳大利亚医疗服务标准委员会（ACHS）全机构认证；2017 年 11 月成为国家三级甲等综合医院。[^hkuszh]"
+          ],
+          international: "据深圳市政府和香港大学的介绍，医院设有国际医疗中心，按国际标准提供医疗服务和健康评估。[^hkuszh]",
+          strengths: "引入香港的做法：全科、住院及部分病种打包收费，全预约就诊，团队诊疗。[^hkuszh]",
+          honest: [
+            "以上信息只来自公开资料。我们目前还不能协助您联系这家医院。",
+            "2024 年 11 月发布的复旦版《中国医院排行榜》共收录 100 家医院，其中没有这家医院；榜单里唯一的深圳医院是深圳市人民医院。我们介绍它，是因为它的国际认证和运营方式。[^fudan2023]"
+          ],
+          alsoInCity: "深圳市人民医院、北京大学深圳医院。",
+          source: { label: "深圳市人民政府——医院介绍", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
+        },
+        {
+          id: "wch", city: "chengdu", cityName: "成都", status: "planned",
+          name: "四川大学华西医院（华西医院）", localName: "四川大学华西医院",
+          known: [
+            "始建于 1892 年。床位 4,900 张；2025 年门急诊 764 万人次，手术 22 万台。[^wch]",
+            "在 2023 年 11 月发布的复旦版《中国医院排行榜》中综合排名全国第二。[^fudan2022] 2024 年 11 月发布的下一版改为分等级评价，它进入最高等级（A++++，共 20 家医院）。[^fudan2023]"
+          ],
+          international: "医院内设国际医疗中心（又称四川省国际医院）：门诊每天开放，可看大多数常见健康问题、做年度体检；需要专科会诊时，由国际部护士代为预约。医院有英文网页，可预约就诊、查找医生。[^wch]",
+          strengths: "医院列出的优势领域包括：成人活体肝移植、肺癌外科、心脏介入、微创胃肠外科，以及中西医结合治疗重症胰腺炎等。[^wch]",
+          honest: [
+            "以上信息只来自公开资料。我们目前还不能协助您联系这家医院。"
+          ],
+          alsoInCity: "四川省人民医院。",
+          source: { label: "wchscu.cn（英文版）", url: "https://wchscu.cn/about_us.html" }
+        }
+      ]
+    }
   },
 
   treatments: {
@@ -1083,7 +1138,8 @@ window.MB_CONTENT["zh-CN"] = {
             { value: "en", label: "English", lang: "en" },
             { value: "de", label: "Deutsch", lang: "de" },
             { value: "fr", label: "Français", lang: "fr" },
-            { value: "ru", label: "Русский", lang: "ru" }
+            { value: "ru", label: "Русский", lang: "ru" },
+            { value: "zh", label: "中文", lang: "zh" }
           ]
         },
         need: {
@@ -1101,18 +1157,20 @@ window.MB_CONTENT["zh-CN"] = {
             "我还不确定"
           ]
         },
-        // Optional. The cities are the client’s list (final brief, section 14). Choosing one is a wish: we then say
-        // which hospitals we can help the patient contact there — never imply we already work in a city.
+        // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026).
+        // Guangzhou, Shenzhen and Chengdu are planned cities (hospitals.planned): we don’t coordinate care there yet.
+        // Choosing a city is a wish — never imply we already work there.
         destination: {
           label: "意向城市",
-          hint: "如果您已有想去的城市，可以在这里选择。我们会告诉您在那里可协助联系哪些医院。",
+          hint: "如果您已有想去的城市，可以在这里选择。广州、深圳、成都为拟覆盖城市，目前还不能协调就医；其他城市，我们会告诉您在那里可以协助联系哪些医院。",
           placeholder: "还没确定",
           options: [
             { value: "beijing", label: "北京" },
             { value: "shanghai", label: "上海" },
             { value: "guangzhou", label: "广州" },
             { value: "shenzhen", label: "深圳" },
-            { value: "chengdu", label: "成都" }
+            { value: "chengdu", label: "成都" },
+            { value: "jinan", label: "济南" }
           ]
         },
         when: {

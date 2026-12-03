@@ -106,12 +106,38 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("Escape closes the modal", !(await page.locator("#sample").isVisible()));
     check("focus returns to the opener", await opener.evaluate((el) => el === document.activeElement));
 
+    // hospitals: the four we can help you reach, then the planned cities, each card marked as planned
+    const hosp = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll("#hospitals .hcard"));
+      const planned = cards.filter((c) => c.closest("#planned-cities"));
+      return {
+        reach: cards.filter((c) => !c.closest("#planned-cities")).map((c) => c.querySelector(".status").className),
+        cities: planned.map((c) => c.dataset.city).join("|"),
+        marked: planned.every((c) => c.querySelector(".status").classList.contains("status--planned")),
+        nested: planned.every((c) => c.querySelector(".hcard__name").tagName === "H4") && !!document.querySelector("#planned-cities > h3.subhead"),
+        notReady: !!document.querySelector("#planned-cities .planned__intro .tbi")
+      };
+    });
+    check("the four hospitals we can help you reach keep their status", hosp.reach.length === 4 && hosp.reach.every((c) => /status--contact/.test(c)), hosp.reach.join(", "));
+    check("planned cities: Guangzhou, Shenzhen, Chengdu, each marked as planned", hosp.cities === "guangzhou|shenzhen|chengdu" && hosp.marked, hosp.cities);
+    check("planned-city cards sit under their own heading", hosp.nested);
+    check("planned cities are marked [TO BE IMPLEMENTED]", hosp.notReady);
+    // the illustrative-photo label: under the photo, never on it, and still readable
+    const label = await page.evaluate(() => {
+      const l = document.querySelector(".hero__photo-label"), pic = document.querySelector(".hero__visual picture");
+      if (!l || !pic) return null;
+      const lb = l.getBoundingClientRect(), pb = pic.getBoundingClientRect(), cs = getComputedStyle(l);
+      return { below: lb.top >= pb.bottom - 1, size: parseFloat(cs.fontSize), position: cs.position, text: l.textContent.trim() };
+    });
+    check("photo label sits under the photo, at 16px or more", !!label && label.below && label.size >= 16 && label.position === "static" && label.text === "Illustrative photo", JSON.stringify(label));
+
     // form: what is asked, and what is required
     check("form is in three numbered groups", (await page.locator("#enquiry .enquiry__group-title").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim()).join(" | ") ===
       "1 About you | 2 Your treatment and trip | 3 Services and preferences");
-    check("city options are the client’s list", (await optionTexts(page, "f-destination")).join("|") === "Beijing|Shanghai|Guangzhou|Shenzhen|Chengdu");
+    check("city options are the client’s list", (await optionTexts(page, "f-destination")).join("|") === "Beijing|Shanghai|Guangzhou|Shenzhen|Chengdu|Jinan");
     check("language options are each written in their own language",
-      (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский" && await page.$eval('#f-language option[value="ru"]', (o) => o.lang) === "ru");
+      (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский|中文" && await page.$eval('#f-language option[value="ru"]', (o) => o.lang) === "ru" &&
+      await page.$eval('#f-language option[value="zh"]', (o) => o.lang) === "zh");
     check("planned stay options", (await optionTexts(page, "f-stay")).join("|") === "Up to 1 week|1–2 weeks|2–4 weeks|More than 1 month");
     check("six services to choose from, with the 'requests, not bookings' note",
       (await boxTexts(page, "services")).length === 6 && /requests, not bookings/.test(await page.locator("#f-services .field__note").innerText()));
@@ -185,8 +211,11 @@ const flat = (s) => s.replace(/\n/g, " / ");
   // ---------- the Chinese form writes a Chinese message ----------
   {
     const { page, errors } = await openPage(desktop, "index.html?lang=zh-CN");
-    check("中文: city options", (await optionTexts(page, "f-destination")).join("|") === "北京|上海|广州|深圳|成都");
-    check("中文: language names stay in their own language", (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский");
+    check("中文: city options", (await optionTexts(page, "f-destination")).join("|") === "北京|上海|广州|深圳|成都|济南");
+    check("中文: language names stay in their own language", (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский|中文");
+    check("中文: planned-city cards say 拟覆盖城市", (await page.locator("#planned-cities .status--planned").allInnerTexts()).join("|") ===
+      "拟覆盖城市 · 尚未开通|拟覆盖城市 · 尚未开通|拟覆盖城市 · 尚未开通");
+    check("中文: photo label reads 示意图", (await page.locator(".hero__photo-label").innerText()).trim() === "示意图");
     check("中文: planned stay options", (await optionTexts(page, "f-stay")).join("|") === "1周以内|1–2周|2–4周|1个月以上");
     check("中文: services", (await boxTexts(page, "services")).join("|") === "接机|陪诊 + 医疗翻译|住院陪护|酒店与用车|签证邀请协助|回国远程随访");
     const lab = (await page.locator('label[for="f-language"]').innerText()).trim();

@@ -769,8 +769,10 @@
       items + '<h3 class="subhead">' + fmt(s.moreTitle) + "</h3>" + more + sectionClose;
   }
 
-  function renderHospitalCard(h) {
+  // nested: a card under a sub-heading (the planned cities), so its headings sit one level lower
+  function renderHospitalCard(h, nested) {
     var Lb = C.hospitals.labels;
+    var hn = nested ? "h4" : "h3", hl = nested ? "h5" : "h4";
     var rows = [["international", h.international], ["languages", h.languages], ["strengths", h.strengths],
       ["fees", h.fees], ["process", h.process], ["alsoInCity", h.alsoInCity]]
       .filter(function (x) { return x[1]; })
@@ -781,12 +783,12 @@
     }
     return '<article class="hcard" id="hospital-' + esc(h.id) + '" data-city="' + esc(h.city) + '">' +
       '<div class="hcard__head"><p class="hcard__city">' + icon("pin") + fmt(h.cityName) + "</p>" +
-      '<h3 class="hcard__name">' + fmt(h.name) + "</h3>" +
+      "<" + hn + ' class="hcard__name">' + fmt(h.name) + "</" + hn + ">" +
       '<p class="hcard__local" lang="zh-CN">' + esc(h.localName) + "</p>" +
       '<p class="status status--' + esc(h.status) + '">' + esc(C.hospitals.statuses[h.status] || "") + "</p></div>" +
-      '<h4 class="hcard__label">' + esc(Lb.known) + "</h4>" + list(h.known, "list list--dots") +
+      "<" + hl + ' class="hcard__label">' + esc(Lb.known) + "</" + hl + ">" + list(h.known, "list list--dots") +
       (h.bestFor ? '<p class="hcard__best"><strong>' + esc(Lb.bestFor) + ":</strong> " + fmt(h.bestFor) + "</p>" : "") +
-      (h.honest ? '<div class="honest"><h4 class="hcard__label">' + icon("info") + esc(Lb.honest) + "</h4>" + list(h.honest, "list list--dots") + "</div>" : "") +
+      (h.honest ? '<div class="honest"><' + hl + ' class="hcard__label">' + icon("info") + esc(Lb.honest) + "</" + hl + ">" + list(h.honest, "list list--dots") + "</div>" : "") +
       '<details class="hcard__more"><summary>' + esc(C.ui.showDetails) + icon("chevron") + '</summary><dl class="facts">' + rows + "</dl></details>" +
       "</article>";
   }
@@ -809,8 +811,17 @@
     return sectionOpen("hospitals", "section--white", H.eyebrow, H.title, H.intro) +
       '<p class="note-box">' + icon("shield") + "<span>" + fmt(H.noContacts) + "</span></p>" +
       '<div class="city-wrap">' + chooser + cities + "</div>" +
-      '<div class="hospitals">' + H.list.map(renderHospitalCard).join("") + "</div>" +
+      '<div class="hospitals">' + H.list.map(function (h) { return renderHospitalCard(h); }).join("") + "</div>" +
+      renderPlannedCities(H.planned) +
       sectionClose;
+  }
+
+  // Cities in the form that we don't cover yet: one hospital each, from public information (hospitals.planned)
+  function renderPlannedCities(P) {
+    if (!P || !P.list || !P.list.length) return "";
+    return '<div class="planned" id="planned-cities"><h3 class="subhead">' + fmt(P.title) + "</h3>" +
+      '<p class="planned__intro">' + fmt(P.intro) + "</p>" +
+      '<div class="hospitals">' + P.list.map(function (h) { return renderHospitalCard(h, true); }).join("") + "</div></div>";
   }
 
   function renderTreatments() {

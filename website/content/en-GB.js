@@ -102,7 +102,7 @@ window.MB_CONTENT["en-GB"] = {
     ],
     verify: "You don’t have to trust our promises. You can verify our process.",
     // The photo itself is set in config.js (heroPhoto). It is illustrative only — never present the people in it as our team.
-    photoLabel: "Illustrative photo"    // shown on the photo; required whenever there is one
+    photoLabel: "Illustrative photo"    // shown under the photo; required whenever there is one
   },
 
   empathy: {
@@ -306,7 +306,8 @@ window.MB_CONTENT["en-GB"] = {
     statuses: {
       public: "Public information",
       contact: "Hospital we can help you contact",
-      partner: "Formal partner — written agreement"
+      partner: "Formal partner — written agreement",
+      planned: "Planned city — not covered yet"
     },
     chooser: {
       title: "Which city fits you?",
@@ -410,7 +411,61 @@ window.MB_CONTENT["en-GB"] = {
         alsoInCity: "Shandong Provincial Hospital (strong in cardiovascular medicine, neurology, geriatrics and organ transplantation; limited English) and the Second Hospital of Shandong University.",
         source: { label: "www.qiluhospital.com", url: "https://www.qiluhospital.com/" }
       }
-    ]
+    ],
+    // Planned cities (client decision, December 2026): Guangzhou, Shenzhen and Chengdu are in the form, but we don’t
+    // coordinate care there yet. One major hospital per city, from public information only: every fact needs a source
+    // in data.js, no “world-class” or “best”, and nothing that implies we can arrange care there.
+    planned: {
+      title: "Cities we plan to cover: Guangzhou, Shenzhen and Chengdu",
+      intro: "We don’t coordinate care in these three cities yet [TO BE IMPLEMENTED]. To give you a picture of what they offer, here is one major hospital in each, described from public information only. You can already choose these cities in the [enquiry form](#contact), and we’ll tell you honestly what we can and can’t do there.",
+      list: [
+        {
+          id: "fahsysu", city: "guangzhou", cityName: "Guangzhou", status: "planned",
+          name: "The First Affiliated Hospital, Sun Yat-sen University", localName: "中山大学附属第一医院",
+          known: [
+            "Founded in 1910. A Grade 3A general hospital.[^fahsysu]",
+            "In the top tier (A++++) of China’s Fudan University hospital rankings published in November 2024. The tier holds 20 hospitals, which are not ranked against each other.[^fudan2023]"
+          ],
+          international: "In March 2026 it was named one of the first 25 hospitals in Guangdong’s international medical services pilot (2026–2027). The pilot serves people from outside mainland China — foreign nationals among them — who pay for themselves or have international commercial health insurance.[^gdpilot]",
+          honest: [
+            "Described from public information only. We can’t help you contact this hospital yet."
+          ],
+          alsoInCity: "Guangdong Provincial People’s Hospital, Sun Yat-sen University Cancer Center and Zhongshan Ophthalmic Center (eyes).",
+          source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
+        },
+        {
+          id: "hkuszh", city: "shenzhen", cityName: "Shenzhen", status: "planned",
+          name: "The University of Hong Kong–Shenzhen Hospital", localName: "香港大学深圳医院",
+          known: [
+            "Opened in July 2012. A public hospital fully funded by the Shenzhen government and run on the University of Hong Kong’s management model; 2,000 beds.[^hkuszh]",
+            "Accredited hospital-wide by the Australian Council on Healthcare Standards (ACHS) in September 2015, and a national Grade 3A general hospital since November 2017.[^hkuszh]"
+          ],
+          international: "An International Medical Center offering medical care and health checks to international standards, according to the Shenzhen government and the University of Hong Kong.[^hkuszh]",
+          strengths: "Ways of working brought from Hong Kong: package prices for general practice, hospital stays and some conditions; appointments for every visit; and care by a team of doctors.[^hkuszh]",
+          honest: [
+            "Described from public information only. We can’t help you contact this hospital yet.",
+            "It isn’t among the 100 hospitals in the Fudan rankings published in November 2024; the only Shenzhen hospital in that list is Shenzhen People’s Hospital. We describe this one for its international accreditation and the way it is run.[^fudan2023]"
+          ],
+          alsoInCity: "Shenzhen People’s Hospital and Peking University Shenzhen Hospital.",
+          source: { label: "Shenzhen Municipal Government — hospital profile (Chinese)", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
+        },
+        {
+          id: "wch", city: "chengdu", cityName: "Chengdu", status: "planned",
+          name: "West China Hospital, Sichuan University", localName: "四川大学华西医院",
+          known: [
+            "Founded in 1892. 4,900 beds; in 2025, 7.64 million outpatient and emergency visits and 220,000 operations.[^wch]",
+            "Second overall in China’s Fudan University hospital rankings published in November 2023.[^fudan2022] The next edition, published in November 2024, switched to tiers and placed it among the 20 hospitals in the top tier (A++++).[^fudan2023]"
+          ],
+          international: "An International Medical Center inside the hospital (also called the International Hospital of Sichuan Province): a daily outpatient clinic for most health problems and check-ups, whose nurses book specialist consultations when needed. The hospital has English web pages for booking and finding a doctor.[^wch]",
+          strengths: "Areas the hospital lists include adult living-donor liver transplantation, lung cancer surgery, cardiac intervention, minimally invasive gastrointestinal surgery, and severe pancreatitis treated with combined Chinese and Western medicine.[^wch]",
+          honest: [
+            "Described from public information only. We can’t help you contact this hospital yet."
+          ],
+          alsoInCity: "Sichuan Provincial People’s Hospital.",
+          source: { label: "wchscu.cn (English)", url: "https://wchscu.cn/about_us.html" }
+        }
+      ]
+    }
   },
 
   treatments: {
@@ -1089,7 +1144,8 @@ window.MB_CONTENT["en-GB"] = {
             { value: "en", label: "English", lang: "en" },
             { value: "de", label: "Deutsch", lang: "de" },
             { value: "fr", label: "Français", lang: "fr" },
-            { value: "ru", label: "Русский", lang: "ru" }
+            { value: "ru", label: "Русский", lang: "ru" },
+            { value: "zh", label: "中文", lang: "zh" }
           ]
         },
         need: {
@@ -1107,18 +1163,20 @@ window.MB_CONTENT["en-GB"] = {
             "I’m not sure yet"
           ]
         },
-        // Optional. The cities are the client’s list (final brief, section 14). Choosing one is a wish: we then say
-        // which hospitals we can help the patient contact there — never imply we already work in a city.
+        // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026).
+        // Guangzhou, Shenzhen and Chengdu are planned cities (hospitals.planned): we don’t coordinate care there yet.
+        // Choosing a city is a wish — never imply we already work there.
         destination: {
           label: "Preferred city in China",
-          hint: "Only if you already have a city in mind. We’ll tell you which hospitals we can help you contact there.",
+          hint: "Only if you already have a city in mind. Guangzhou, Shenzhen and Chengdu are cities we plan to cover — we don’t coordinate care there yet. For the others, we’ll tell you which hospitals we can help you contact.",
           placeholder: "Not sure yet",
           options: [
             { value: "beijing", label: "Beijing" },
             { value: "shanghai", label: "Shanghai" },
             { value: "guangzhou", label: "Guangzhou" },
             { value: "shenzhen", label: "Shenzhen" },
-            { value: "chengdu", label: "Chengdu" }
+            { value: "chengdu", label: "Chengdu" },
+            { value: "jinan", label: "Jinan" }
           ]
         },
         when: {
