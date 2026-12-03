@@ -199,7 +199,9 @@
     dataRequests: { path: "serviceLevels.dataRequests", hint: "response time" },
     complaintsLead: { path: "people.complaintsLead", hint: "complaints lead" },
     complaintsEscalation: { path: "people.complaintsEscalation", hint: "who reviews it" },
-    externalComplaintsBody: { path: "people.externalComplaintsBody", hint: "independent complaints body" }
+    externalComplaintsBody: { path: "people.externalComplaintsBody", hint: "independent complaints body" },
+    policyVersion: { path: "legal.policyVersion", hint: "version" },
+    policyEffectiveDate: { path: "legal.policyEffectiveDate", hint: "date it takes effect" }
   };
 
   // {{ready:key}} or {{ready:key:text}} — a promise that depends on a service being in place.
@@ -1032,7 +1034,7 @@
         "</div></article>";
     }).join("");
     var verify = '<div class="verify"><h3 class="subhead">' + fmt(T.verifyTitle) + '</h3><dl class="dl-grid">' +
-      T.verify.map(function (v) { return "<div><dt>" + fmt(v.label) + "</dt><dd>" + fmt(v.value) + "</dd></div>"; }).join("") +
+      T.verify.map(function (v) { return "<div><dt>" + fmt(v.label) + "</dt><dd>" + fmt(v.text) + "</dd></div>"; }).join("") +
       "</dl></div>";
     var labels = '<div class="card card--soft"><h3 class="card__title">' + fmt(T.labelsTitle) + "</h3><p>" + fmt(T.labelsText) + "</p></div>";
     var stories = '<div class="stories" id="stories"><h3 class="subhead">' + fmt(T.stories.title) + '</h3><div class="stories__card">' +
@@ -1280,6 +1282,13 @@
       '<div class="doc-layout__body">' + body + "</div></div>";
   }
   var subPageEnd = function () { return "</main>" + renderFooter(); };
+  // Under the title of the rights, complaints and privacy pages: the document's status. Until the final wording is
+  // approved (config legal.policyVersion and policyEffectiveDate both filled in) it says plainly: a draft, not in force.
+  function docStatus(P) {
+    var final = !blank(cfg("legal.policyVersion")) && !blank(cfg("legal.policyEffectiveDate"));
+    return '<p class="doc-status"><span class="doc-status__label">' + esc(C.ui.docStatusLabel) + '</span><span class="doc-status__text">' +
+      (final ? fmt(C.ui.docFinal) : fmt(C.ui.docDraft) + (P.statusNote ? " " + fmt(P.statusNote) : "")) + "</span></p>";
+  }
 
   function renderSharePage() {
     var P = C.sharePage;
@@ -1299,8 +1308,7 @@
   function renderPrivacyPage() {
     var P = C.privacyPage;
     return subPageStart(
-      '<h1 class="sp__title">' + fmt(P.title) + "</h1>" +
-      '<p class="warn">' + icon("info") + "<span>" + fmt(P.statusNote) + "</span></p>") +
+      '<h1 class="sp__title">' + fmt(P.title) + "</h1>" + docStatus(P)) +
       docLayout(renderToc(P.sections), renderSubSections(P.sections)) +
       subPageEnd();
   }
@@ -1309,7 +1317,7 @@
   function renderInfoPage(P) {
     return subPageStart(
       '<h1 class="sp__title">' + fmt(P.title) + "</h1>" +
-      '<p class="sp__lead">' + fmt(P.intro) + "</p>") +
+      '<p class="sp__lead">' + fmt(P.intro) + "</p>" + docStatus(P)) +
       docLayout(renderToc(P.sections), renderSubSections(P.sections, P.levelLabels)) +
       subPageEnd();
   }

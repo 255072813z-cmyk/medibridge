@@ -462,6 +462,17 @@ if (LAUNCH) {
   for (const m of literalMarkers) err("文案中仍有占位标记：" + m.path + "  " + clip(m.text, 60));
   for (const f of htmlNoindex) err(f + " 仍有 noindex（搜索引擎不会收录）——上线时删除这一行");
   if (CONFIG.draftMode !== false) err("config.js 的 draftMode 仍是 true（页面顶部会显示“预览版”横幅）");
+  // 团队和“就医体验”一节的场景照写在内容文件里，不在 config.js：留空时页面会显示 [TO BE FILLED] 或照片占位框
+  for (const l of languages) {
+    const c = ALL[l.code];
+    if (!c) continue;
+    const tag = l.code === MAIN ? "" : "[" + l.code + "] ";
+    ((c.team || {}).members || []).forEach((m, i) => {
+      const empty = ["name", "languages", "basedIn", "timeZone", "background", "why", "photo"].filter((k) => blank(m[k]));
+      if (empty.length) err(tag + "团队成员 team.members[" + i + "]（" + (m.role || "") + "）未填：" + empty.join("、") + "——上线后页面会显示 [TO BE FILLED] 或照片占位框");
+    });
+    if (c.expect && blank(c.expect.photoSrc)) err(tag + "“就医体验”（What to expect）一节的场景照 expect.photoSrc 未填——上线后页面会显示照片占位框");
+  }
   if (CONFIG.analytics && CONFIG.analytics.enabled) warn("已开启统计：请先更新隐私页面、Cookie 同意和 CSP，并删除“不使用 Cookie”的说法");
 } else {
   if (htmlNoindex.length) warn("预览期：" + htmlNoindex.length + " 个页面带 noindex（正确；上线时删除）");

@@ -1059,23 +1059,40 @@ body.modal-open { overflow: hidden; }
  *  - chart paper in ECG proportions behind the sections that carry the numbers and their sources.
  * Deliberately not used: crosses (the red cross is a protected emblem), the rod of Asclepius, or anything that looks
  * like a seal, badge or accreditation mark: we are a coordination service, not a hospital, and hold no such mark.
- * Cards get a full-size layer whose pattern sits partly off the edge, so the card's own corners clip it (no
+ * The verify card in “Our team” is set out the same way (its own company details), and the rights band is framed
+ * by a gold braided border. Cards get a full-size layer whose pattern sits partly off the edge, so the card's own corners clip it (no
  * overflow: hidden, which would cut off the package flag and focus outlines). Faint, behind text only at a strength
  * that keeps every contrast ratio above 4.5:1, hidden in print. */
 #why-china, #costs, #sources { position: relative; isolation: isolate; }
-#why-china::before, #costs::before, #sources::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: min(820px, 100%); pointer-events: none; background: url("../img/decor/clinical-grid.svg") no-repeat right top; opacity: .16; }
+#why-china::before, #costs::before, #sources::before { content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: min(820px, 100%); pointer-events: none; background: url("../img/decor/clinical-grid.svg") no-repeat right top; opacity: .24; }
 #costs::before { transform: scaleX(-1); }
 .enquiry { position: relative; }
 .hero__panel, .enquiry, .pkg--featured { isolation: isolate; }
 .hero__panel::after, .enquiry::before, .pkg--featured::after { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none; background-repeat: no-repeat; }
-.hero__panel::after { background-image: url("../img/decor/guilloche-teal.svg"); background-position: left -220px bottom -220px; background-size: 440px 440px; opacity: .14; }
-.enquiry::before { background-image: url("../img/decor/guilloche-teal.svg"); background-position: right -210px top -210px; background-size: 420px 420px; opacity: .09; }
-.pkg--featured::after { background-image: url("../img/decor/guilloche-gold.svg"); background-position: right -200px bottom -200px; background-size: 400px 400px; opacity: .16; }
-#your-rights::before { background-image: url("../img/decor/guilloche-gold.svg"); right: -200px; bottom: -230px; width: 560px; height: 560px; opacity: .2; }
+.hero__panel::after { background-image: url("../img/decor/guilloche-teal.svg"); background-position: left -260px bottom -260px; background-size: 520px 520px; opacity: .3; }
+.enquiry::before { background-image: url("../img/decor/guilloche-teal.svg"); background-position: right -260px top -260px; background-size: 520px 520px; opacity: .2; }
+.pkg--featured::after { background-image: url("../img/decor/guilloche-gold.svg"); background-position: right -240px bottom -240px; background-size: 480px 480px; opacity: .24; }
+#your-rights::before { background-image: url("../img/decor/guilloche-gold.svg"); right: -200px; bottom: -230px; width: 560px; height: 560px; opacity: .28; }
 @media (min-width: 1024px) { #your-rights::before { right: -40px; bottom: -210px; width: 700px; height: 700px; } }
-.doc::before { content: ""; display: block; height: 18px; margin: 0 0 18px; background: url("../img/decor/guilloche-band-teal.svg") repeat-x left center / auto 18px; opacity: .5; }
-.sp-hero::after { top: -170px; right: -130px; width: 480px; height: 480px; background-image: url("../img/decor/guilloche-teal.svg"); opacity: .1; }
-@media (min-width: 1400px) { .sp-hero::after { right: calc((100% - 1240px) / 2 - 170px); } }
+/* framed like a certificate: a gold braided border inside the top and bottom edges, in place of the clouds */
+#your-rights::after { display: block; top: 16px; bottom: 16px; left: 0; right: 0; width: auto; height: auto; background: url("../img/decor/guilloche-band-gold.svg") repeat-x left top / auto 18px, url("../img/decor/guilloche-band-gold.svg") repeat-x left bottom / auto 18px; opacity: .55; }
+.doc::before { content: ""; display: block; height: 18px; margin: 0 0 18px; background: url("../img/decor/guilloche-band-teal.svg") repeat-x left center / auto 18px; opacity: .75; }
+/* “Verify first, then trust”: our own company details, set out like an official document —
+   a braided security strip across the top and a rosette in the corner. (A frame for facts anyone can check,
+   not a seal: it carries no mark, no award, no accreditation.) */
+.verify { position: relative; isolation: isolate; background: var(--white); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 24px 22px 20px; box-shadow: var(--shadow); }
+@media (min-width: 760px) { .verify { padding: 28px 32px 24px; } }
+.verify::before { content: ""; display: block; height: 18px; margin: 0 0 20px; background: url("../img/decor/guilloche-band-teal.svg") repeat-x left center / auto 18px; opacity: .75; }
+.verify::after { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none; background: url("../img/decor/guilloche-teal.svg") no-repeat right -260px bottom -260px / 520px 520px; opacity: .16; }
+.verify .dl-grid dt { font-weight: 600; color: var(--teal-800); }
+.verify .dl-grid dd { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* the document status under the title of the rights, complaints and privacy pages */
+.doc-status { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; max-width: 72ch; margin: 24px 0 0; padding: 12px 18px; background: var(--white); border: 1px solid var(--line-strong); border-left: 3px solid var(--gold); border-radius: var(--radius-sm); }
+.doc-status__label { font-size: 1rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gold-text); }
+.doc-status__text { color: var(--ink); }
+:lang(zh) .doc-status__label { letter-spacing: .02em; }
+.sp-hero::after { top: -200px; right: -150px; width: 560px; height: 560px; background-image: url("../img/decor/guilloche-teal.svg"); opacity: .2; }
+@media (min-width: 1400px) { .sp-hero::after { right: calc((100% - 1240px) / 2 - 190px); } }
 .subpage { padding-bottom: var(--ridge-h); }
 
 /* ---------- motion preferences ---------- */
@@ -1112,7 +1129,8 @@ body.modal-open { overflow: hidden; }
   .draft-banner, .top-bar, .footer__lang, .site-header, .site-nav, .nav-toggle, .dock, .skip-link, .no-print, .site-footer .footer__top, .modal, .toc, .doc-layout__toc { display: none !important; }
   .hero::before, .hero::after, .hero__art, .hero__visual, .deco::before, .deco::after, .section--band::before, .section--band::after, .companion::after, .share-card::after,
   .split__aside::after, .sp-hero::before, .sp-hero::after, .site-footer::before, .site-footer::after,
-  #why-china::before, #costs::before, #sources::before, .hero__panel::after, .enquiry::before, .pkg--featured::after, .doc::before { display: none !important; }
+  #why-china::before, #costs::before, #sources::before, .hero__panel::after, .enquiry::before, .pkg--featured::after, .doc::before,
+  .verify::before, .verify::after { display: none !important; }
   .stats { background: none; }
   .subpage, .sources { padding-bottom: 0; }
   .site-footer { background: #fff; color: #000; padding: 12pt 0 0; }

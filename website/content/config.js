@@ -133,7 +133,14 @@ window.MB_CONFIG = {
   // (The complaints procedure is its own page, complaints.html.)
   legal: {
     termsUrl: "",
-    refundPolicyUrl: ""
+    refundPolicyUrl: "",
+    // The rights, complaints and privacy pages show their status under the title. While these two are empty they say
+    // “Draft for legal review — not yet in force”. Once a lawyer has approved the final wording, fill in both, e.g.
+    //   policyVersion: "1.0",
+    //   policyEffectiveDate: { "en-GB": "1 February 2027", "zh-CN": "2027 年 2 月 1 日" }
+    // and the pages say “Version 1.0, in force from 1 February 2027”. Change the version whenever the wording changes.
+    policyVersion: "",
+    policyEffectiveDate: ""
   },
 
   // Our own service fees (medical fees are never included). Write them exactly as they should appear, e.g. "£1,950".

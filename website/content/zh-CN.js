@@ -44,6 +44,9 @@ window.MB_CONTENT["zh-CN"] = {
     tbi: "TO BE IMPLEMENTED",
     tbiTitle: "该服务暂未开通",
     onThisPage: "本页内容",
+    docStatusLabel: "文件状态",
+    docDraft: "供法律审阅的草稿，尚未生效。",
+    docFinal: "版本 {{policyVersion}}，自 {{policyEffectiveDate}} 起生效。",
     draftLabel: "预览说明",
     dockLabel: "快速联系",
     refundPolicy: "我们的退款政策",
@@ -1074,13 +1077,13 @@ window.MB_CONTENT["zh-CN"] = {
     ],
     verifyTitle: "先核实，再信任",
     verify: [
-      { label: "公司名称及注册信息", value: "{{companyName}} · registered in {{countryOfRegistration}} · no. {{registrationNumber}}" },
-      { label: "注册地址", value: "{{registeredAddress}}" },
-      { label: "职业责任保险", value: "{{liabilityInsurance}}" },
-      { label: "费用估算和合同条款样本", value: "[Available now — no sign-up](#sample)" },
-      { label: "投诉", value: "{{complaintsLead}} · {{complaintsContact}} · [Our complaints procedure](complaints.html)" },
-      { label: "我们如何挑选和审核团队成员", value: "[Our staff standards](rights.html#our-people)" },
-      { label: "数据保护联系人", value: "{{dataProtectionContact}}" }
+      { label: "公司名称及注册信息", text: "{{companyName}} · 注册地：{{countryOfRegistration}} · 注册号：{{registrationNumber}}" },
+      { label: "注册地址", text: "{{registeredAddress}}" },
+      { label: "职业责任保险", text: "{{liabilityInsurance}}" },
+      { label: "费用估算和合同条款样本", text: "[现在就能查看，无需注册](#sample)" },
+      { label: "投诉", text: "{{complaintsLead}} · {{complaintsContact}} · [我们的投诉程序](complaints.html)" },
+      { label: "我们如何挑选和审核团队成员", text: "[我们的人员标准](rights.html#our-people)" },
+      { label: "数据保护联系人", text: "{{dataProtectionContact}}" }
     ],
     labelsTitle: "我们如何标注医院",
     labelsText: "我们使用三种标签，从不混用：**公开信息**（医院自己公布的事实）、**可协助联系的医院**，以及**正式合作方**——仅限已签署书面协议的，并注明签署日期。",
@@ -1582,7 +1585,7 @@ window.MB_CONTENT["zh-CN"] = {
   // ---------------------------------------------------------------------------
   privacyPage: {
     title: "隐私与您的医疗数据",
-    statusNote: "供法律审阅的草稿。[GDPR 和《个人信息保护法》评估后的正式版本：TO BE FILLED]",
+    statusNote: "[GDPR 和《个人信息保护法》评估后的正式版本：TO BE FILLED]",
     backBtn: "返回网站首页",
     sections: [
       {

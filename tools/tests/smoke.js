@@ -223,6 +223,17 @@ const flat = (s) => s.replace(/\n/g, " / ");
     await page.close();
   }
 
+  // ---------- the rights, complaints and privacy pages state their status: a draft, not yet in force ----------
+  for (const q of ["", "?lang=zh-CN"]) {
+    for (const pg of ["rights.html", "complaints.html", "privacy.html"]) {
+      const { page } = await openPage(desktop, pg + q);
+      const t = (await page.locator(".sp-hero .doc-status").innerText()).replace(/\s+/g, " ").trim();
+      check((q ? "中文: " : "") + pg + " shows its document status — a draft, not yet in force",
+        q ? /^文件状态 ?供法律审阅的草稿，尚未生效。/.test(t) : /^Document status ?Draft for legal review — not yet in force\./i.test(t), t);
+      await page.close();
+    }
+  }
+
   // ---------- the Chinese form writes a Chinese message ----------
   {
     const { page, errors } = await openPage(desktop, "index.html?lang=zh-CN");
@@ -233,6 +244,9 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("中文: ‘With you’ has its title and six moments", (await page.locator("#with-you-title").innerText()).trim() === "每一步，您都不是一个人" &&
       await page.locator("#with-you .moment").count() === 6);
     check("中文: photo label reads 示意图", (await page.locator(".hero__photo-label").innerText()).trim() === "示意图");
+    const ver = await page.locator(".verify").innerText();
+    check("中文: the ‘verify first’ card is all in Chinese (apart from the [TO BE FILLED] markers)",
+      /注册地/.test(ver) && /无需注册/.test(ver) && !/registered in|Available now|Our complaints procedure|Our staff standards/.test(ver), ver.slice(0, 120));
     check("中文: planned stay options", (await optionTexts(page, "f-stay")).join("|") === "1周以内|1–2周|2–4周|1个月以上");
     check("中文: services", (await boxTexts(page, "services")).join("|") === "接机|陪诊 + 医疗翻译|住院陪护|酒店与用车|签证邀请协助|回国远程随访");
     const lab = (await page.locator('label[for="f-language"]').innerText()).trim();

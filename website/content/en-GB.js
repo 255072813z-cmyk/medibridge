@@ -50,6 +50,9 @@ window.MB_CONTENT["en-GB"] = {
     tbi: "TO BE IMPLEMENTED",
     tbiTitle: "This service isn’t available yet",
     onThisPage: "On this page",
+    docStatusLabel: "Document status",
+    docDraft: "Draft for legal review — not yet in force.",
+    docFinal: "Version {{policyVersion}}, in force from {{policyEffectiveDate}}.",
     draftLabel: "Preview notice",
     dockLabel: "Quick contact",
     refundPolicy: "our refund policy",
@@ -1080,13 +1083,13 @@ window.MB_CONTENT["en-GB"] = {
     ],
     verifyTitle: "Check us before you trust us",
     verify: [
-      { label: "Company name and registration", value: "{{companyName}} · registered in {{countryOfRegistration}} · no. {{registrationNumber}}" },
-      { label: "Registered address", value: "{{registeredAddress}}" },
-      { label: "Professional liability insurance", value: "{{liabilityInsurance}}" },
-      { label: "Sample estimate and contract terms", value: "[Available now — no sign-up](#sample)" },
-      { label: "Complaints", value: "{{complaintsLead}} · {{complaintsContact}} · [Our complaints procedure](complaints.html)" },
-      { label: "How we choose and check our team", value: "[Our staff standards](rights.html#our-people)" },
-      { label: "Data protection contact", value: "{{dataProtectionContact}}" }
+      { label: "Company name and registration", text: "{{companyName}} · registered in {{countryOfRegistration}} · no. {{registrationNumber}}" },
+      { label: "Registered address", text: "{{registeredAddress}}" },
+      { label: "Professional liability insurance", text: "{{liabilityInsurance}}" },
+      { label: "Sample estimate and contract terms", text: "[Available now — no sign-up](#sample)" },
+      { label: "Complaints", text: "{{complaintsLead}} · {{complaintsContact}} · [Our complaints procedure](complaints.html)" },
+      { label: "How we choose and check our team", text: "[Our staff standards](rights.html#our-people)" },
+      { label: "Data protection contact", text: "{{dataProtectionContact}}" }
     ],
     labelsTitle: "How we label hospitals",
     labelsText: "We use three labels and never mix them up: **public information** (facts the hospital publishes), **hospitals we can help you contact**, and **formal partners** — only with a signed written agreement, shown with its date.",
@@ -1588,7 +1591,7 @@ window.MB_CONTENT["en-GB"] = {
   // ---------------------------------------------------------------------------
   privacyPage: {
     title: "Privacy and your medical data",
-    statusNote: "Draft for legal review. [Final version TO BE FILLED after a GDPR and PIPL assessment]",
+    statusNote: "[Final version TO BE FILLED after a GDPR and PIPL assessment]",
     backBtn: "Back to the main site",
     sections: [
       {
