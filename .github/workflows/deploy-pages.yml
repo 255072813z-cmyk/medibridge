@@ -1,0 +1,46 @@
+# 只把 website/ 文件夹发布到 GitHub Pages。
+# internal/、tools/ 和各类清单永远不会被发布。
+# 发布前先运行内容检查：当 config.js 的 draftMode 改为 false 后，
+# 只要还有未填写的设置、未就绪却被宣传的服务或 noindex，发布就会被拦下。
+#
+# 使用方法：仓库 Settings → Pages → Build and deployment → Source 选 “GitHub Actions”。
+# 如果 GitHub 提示某个 action 版本过旧，按提示把 @v 后面的版本号改成新版本即可。
+name: Deploy website to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - "tools/check-content.mjs"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Content check
+        run: node tools/check-content.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - id: deployment
+        uses: actions/deploy-pages@v4

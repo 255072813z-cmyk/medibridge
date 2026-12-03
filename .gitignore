@@ -1,0 +1,14 @@
+# Never commit patient data of any kind (records, passports, scans, chat exports) — not even to a private repository.
+
+# This repository is public: internal documents stay out of it.
+internal/
+TO_BE_FILLED.md
+VERIFICATION_CHECKLIST.md
+PRELAUNCH_CHECKLIST.md
+COPY_DECK*.md
+
+node_modules/
+tools/tests/node_modules/
+.DS_Store
+Thumbs.db
+*.log

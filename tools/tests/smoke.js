@@ -1,0 +1,322 @@
+// Browser smoke test for the static site, in English and in Chinese.
+// Usage: node smoke.js            (starts its own local server)
+//        node smoke.js <baseUrl>  (tests a running copy, e.g. the live site)
+const { chromium, devices } = require("playwright");
+let BASE = process.argv[2];
+const results = [];
+function check(name, ok, info) { results.push({ name, ok: !!ok, info: info || "" }); }
+
+const PAGES = ["index.html", "rights.html", "complaints.html", "share.html", "privacy.html"];
+const LANGS = [{ code: "en-GB", q: "", tag: "" }, { code: "zh-CN", q: "?lang=zh-CN", tag: " [中文]" }];
+
+const STORAGE_SPY = `
+  window.__storageCalls = [];
+  for (const name of ["setItem", "getItem", "removeItem", "clear", "key"]) {
+    const orig = Storage.prototype[name];
+    Storage.prototype[name] = function () { window.__storageCalls.push(name); return orig.apply(this, arguments); };
+  }
+  const desc = Object.getOwnPropertyDescriptor(Document.prototype, "cookie");
+  Object.defineProperty(document, "cookie", {
+    get() { return desc.get.call(document); },
+    set(v) { window.__storageCalls.push("cookie"); return desc.set.call(document, v); }
+  });
+`;
+
+async function openPage(context, path) {
+  const page = await context.newPage();
+  const errors = [];
+  const external = [];
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(m.type() + ": " + m.text()); });
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("request", (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith("data:")) external.push(r.url()); });
+  await page.addInitScript(STORAGE_SPY);
+  await page.goto(BASE + path, { waitUntil: "load" });
+  await page.waitForSelector("body.is-ready", { timeout: 5000 });
+  return { page, errors, external };
+}
+// the visible text of a drop-down's options, without the "Choose…" placeholder
+const optionTexts = (page, id) => page.$$eval("#" + id + " option", (o) => o.slice(1).map((x) => x.textContent));
+const boxTexts = (page, name) => page.$$eval('input[name="' + name + '"]', (b) => b.map((x) => x.parentNode.textContent.trim()));
+const flat = (s) => s.replace(/\n/g, " / ");
+
+(async () => {
+  let server = null;
+  if (!BASE) { server = await require("./serve").start(); BASE = server.url; }
+  const browser = await chromium.launch();
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "en-GB" });
+
+  // ---------- every page renders cleanly, in both languages ----------
+  for (const L of LANGS) {
+    for (const p of PAGES) {
+      const { page, errors, external } = await openPage(desktop, p + L.q);
+      const info = await page.evaluate(() => ({
+        title: document.title,
+        lang: document.documentElement.lang,
+        h1: (document.querySelector("h1") || {}).textContent,
+        tbf: document.querySelectorAll(".tbf").length,
+        tbi: document.querySelectorAll(".tbi").length,
+        raw: (document.getElementById("app").innerText.match(/\{\{[^}]*\}\}|\*\*|\]\(/g) || []).slice(0, 5),
+        storage: window.__storageCalls.length,
+        hScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        // links to the site's other pages that would drop the visitor's language (the language switch itself excepted)
+        lost: Array.from(document.querySelectorAll("a[href]:not([data-lang-link])")).map((a) => a.getAttribute("href"))
+          .filter((h) => /^[\w.-]+\.html/.test(h) && !/[?&]lang=/.test(h))
+      }));
+      const name = p + L.tag;
+      check(name + " renders without console errors", errors.length === 0, errors.join(" | "));
+      check(name + " makes no external requests", external.length === 0, external.join(", "));
+      check(name + " leaves no raw markup", info.raw.length === 0, info.raw.join(" "));
+      check(name + " uses no cookies or storage", info.storage === 0, String(info.storage));
+      check(name + " has no horizontal scroll (desktop)", !info.hScroll);
+      check(name + " is marked lang=" + L.code, info.lang === L.code, info.lang);
+      if (L.code !== "en-GB") check(name + " keeps ?lang on every link to another page", info.lost.length === 0, info.lost.slice(0, 5).join(", "));
+      results.push({ name: name + " → " + info.title + " | h1: " + info.h1 + " | TBF " + info.tbf + " | TBI " + info.tbi, ok: true, info: "" });
+      await page.close();
+    }
+  }
+
+  // ---------- home page behaviour ----------
+  {
+    const { page, errors } = await openPage(desktop, "index.html");
+    // region switch
+    const before = await page.locator('[data-slot="costTable"]').innerText();
+    await page.locator('.seg__opt:has(input[value="eu"])').click();
+    const after = await page.locator('[data-slot="costTable"]').innerText();
+    check("region switch changes the cost table to €", before !== after && after.includes("€"), after.slice(0, 80));
+    const firstWhere = await page.locator('[data-slot="costTable"] .price__where').first().innerText();
+    check("EU visitors see Germany first", /Germany/.test(firstWhere), firstWhere);
+    // FAQ tabs and accordion
+    await page.locator("#faq-tab-costs").click();
+    check("FAQ costs tab shows 8 questions", await page.locator("#faq-panel-costs details.qa").count() === 8);
+    await page.locator("#faq-panel-costs [data-faq-all=open]").click();
+    check("FAQ open-all opens every question", await page.locator("#faq-panel-costs details.qa[open]").count() === 8);
+    // keyboard on tabs
+    await page.locator("#faq-tab-costs").focus();
+    await page.keyboard.press("ArrowRight");
+    check("arrow key moves to the next FAQ tab", await page.locator("#faq-tab-life").getAttribute("aria-selected") === "true");
+    // modal
+    const opener = page.locator(".soft__link[data-open-sample]");
+    await opener.click();
+    check("sample modal opens", await page.locator("#sample").isVisible());
+    const budget = await page.locator("#sample-panel-estimate").innerText();
+    check("sample budget shows worst-case column", /Worst case we can foresee/.test(budget));
+    await page.locator("#sample-tab-contract").click();
+    check("contract tab lists 11 terms", await page.locator("#sample-panel-contract .doc__term").count() === 11);
+    await page.keyboard.press("Escape");
+    check("Escape closes the modal", !(await page.locator("#sample").isVisible()));
+    check("focus returns to the opener", await opener.evaluate((el) => el === document.activeElement));
+
+    // form: what is asked, and what is required
+    check("form is in three numbered groups", (await page.locator("#enquiry .enquiry__group-title").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim()).join(" | ") ===
+      "1 About you | 2 Your treatment and trip | 3 Services and preferences");
+    check("city options are the client’s list", (await optionTexts(page, "f-destination")).join("|") === "Beijing|Shanghai|Guangzhou|Shenzhen|Chengdu");
+    check("language options are each written in their own language",
+      (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский" && await page.$eval('#f-language option[value="ru"]', (o) => o.lang) === "ru");
+    check("planned stay options", (await optionTexts(page, "f-stay")).join("|") === "Up to 1 week|1–2 weeks|2–4 weeks|More than 1 month");
+    check("six services to choose from, with the 'requests, not bookings' note",
+      (await boxTexts(page, "services")).length === 6 && /requests, not bookings/.test(await page.locator("#f-services .field__note").innerText()));
+    check("the four new questions are optional and say so", await page.evaluate(() => ["language", "destination", "stay"].every((k) => {
+      const s = document.getElementById("f-" + k);
+      return !s.required && /\(optional\)$/.test(document.querySelector('label[for="f-' + k + '"]').textContent.trim());
+    })) && /\(optional\)$/.test((await page.locator("#f-services legend").innerText()).trim()));
+    // form validation
+    await page.locator("#enquiry button[type=submit]").click();
+    check("empty form shows the error summary", await page.locator(".form-errors").isVisible());
+    const listed = (await page.locator(".form-errors li").allInnerTexts()).join(" | ");
+    check("only the five required questions are listed, in page order", listed ===
+      "Where do you live? | How would you like us to reply? | What would you like help with? | When are you hoping to travel? | Party size", listed);
+    check("companion age is hidden until someone travels with the patient", await page.locator("#f-companions").isHidden());
+    await page.selectOption("#f-country", "Germany");
+    check("answering a question takes it off the error list", !(await page.locator(".form-errors").innerText()).includes("Where do you live?"));
+    await page.selectOption("#f-need", { index: 2 });
+    await page.selectOption("#f-when", { index: 2 });
+    await page.selectOption("#f-reply", "email");
+    await page.locator("#enquiry button[type=submit]").click();
+    check("party size is required", (await page.locator(".form-errors").innerText()).includes("Party size"));
+    await page.selectOption("#f-party", "2");
+    check("companion age appears for 2 or more people", await page.locator("#f-companions").isVisible());
+    await page.locator('input[name="companions"][value="children"]').check();
+    await page.selectOption("#f-language", "de");
+    await page.selectOption("#f-destination", "chengdu");
+    await page.selectOption("#f-stay", "2-4w");
+    await page.locator('input[name="services"][value="airport"]').check();
+    await page.locator('input[name="services"][value="visa-letter"]').check();
+    await page.locator('input[name="prefs"][value="vegetarian"]').check();
+    await page.locator('input[name="prefs"][value="child-friendly"]').check();
+    await page.locator("#enquiry button[type=submit]").click();
+    const summary = await page.locator("#enquiry-text").inputValue();
+    check("form builds an English summary", /I live in: Germany/.test(summary) && /haven’t included any medical records/.test(summary), flat(summary));
+    check("summary includes party size, companion age and preferences (as wishes)",
+      /Party size: 2 people/.test(summary) && /Travelling with me: Children under 18/.test(summary) &&
+      /Preferences, if possible: Vegetarian, Child-friendly arrangements/.test(summary) && /wishes, to be confirmed/.test(summary), flat(summary));
+    check("summary includes language, city, planned stay and services (as requests)",
+      /Preferred language: Deutsch/.test(summary) && /Preferred city in China: Chengdu/.test(summary) && /Planned stay: 2–4 weeks/.test(summary) &&
+      /Services I’d like: Airport pick-up, Help with the visa invitation letter/.test(summary) && /confirm which of these services you can arrange/.test(summary), flat(summary));
+    const order = ["I live in", "Preferred language", "I’d like help with", "Preferred city", "I’m hoping to travel", "Planned stay", "Party size",
+      "Travelling with me", "Services I’d like", "Preferences", "Please reply by"].map((k) => summary.indexOf("• " + k));
+    check("summary lines come in a sensible order", order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), order.join(","));
+    check("preferences carry the 'wishes, not promises' note", /wishes, not services/.test(await page.locator("#f-prefs .field__note").innerText()));
+    await page.selectOption("#f-party", "1");
+    check("companion age hides again for 'Just me'", await page.locator("#f-companions").isHidden());
+    await page.locator("#enquiry button[type=submit]").click();
+    const solo = await page.locator("#enquiry-text").inputValue();
+    check("'Just me' summary leaves out companion ages", /Party size: Just me/.test(solo) && !/Travelling with me/.test(solo), flat(solo));
+    // only the required questions answered: nothing optional may appear
+    await page.locator("[data-reset-form]").click();
+    await page.selectOption("#f-country", "France");
+    await page.selectOption("#f-reply", "whatsapp");
+    await page.selectOption("#f-need", { index: 1 });
+    await page.selectOption("#f-when", { index: 1 });
+    await page.selectOption("#f-party", "1");
+    await page.locator("#enquiry button[type=submit]").click();
+    const minimal = await page.locator("#enquiry-text").inputValue();
+    check("optional questions left blank are left out of the message",
+      /I live in: France/.test(minimal) && !/Preferred language|Preferred city|Planned stay|Services I’d like|Preferences|these services/.test(minimal), flat(minimal));
+    const warn = await page.locator("#enquiry .warn").innerText();
+    check("form shows 'Do not enter sensitive medical records here'", warn.includes("Do not enter sensitive medical records here"));
+    // rights band
+    check("home has the 9-item rights summary", await page.locator("#your-rights .right").count() === 9);
+    const storage = await page.evaluate(() => window.__storageCalls.length);
+    check("no storage used after interactions", storage === 0, String(storage));
+    check("no console errors after interactions", errors.length === 0, errors.join(" | "));
+    await page.close();
+  }
+
+  // ---------- the Chinese form writes a Chinese message ----------
+  {
+    const { page, errors } = await openPage(desktop, "index.html?lang=zh-CN");
+    check("中文: city options", (await optionTexts(page, "f-destination")).join("|") === "北京|上海|广州|深圳|成都");
+    check("中文: language names stay in their own language", (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский");
+    check("中文: planned stay options", (await optionTexts(page, "f-stay")).join("|") === "1周以内|1–2周|2–4周|1个月以上");
+    check("中文: services", (await boxTexts(page, "services")).join("|") === "接机|陪诊 + 医疗翻译|住院陪护|酒店与用车|签证邀请协助|回国远程随访");
+    const lab = (await page.locator('label[for="f-language"]').innerText()).trim();
+    check("中文: optional questions end in a full-width “（选填）”", lab === "服务语言（选填）", lab);
+    await page.selectOption("#f-country", { index: 3 });
+    await page.selectOption("#f-language", "de");
+    await page.selectOption("#f-reply", "email");
+    await page.selectOption("#f-need", { index: 2 });
+    await page.selectOption("#f-destination", "chengdu");
+    await page.selectOption("#f-when", { index: 2 });
+    await page.selectOption("#f-stay", "1-2w");
+    await page.selectOption("#f-party", "2");
+    await page.locator('input[name="companions"][value="adults"]').check();
+    await page.locator('input[name="services"][value="airport"]').check();
+    await page.locator('input[name="services"][value="appointments"]').check();
+    await page.locator('input[name="prefs"][value="halal"]').check();
+    await page.locator("#enquiry button[type=submit]").click();
+    const s = await page.locator("#enquiry-text").inputValue();
+    check("中文: the message is written in Chinese, with “：” and “、”",
+      /• 我住在：德国/.test(s) && /• 服务语言：Deutsch/.test(s) && /• 意向城市：成都/.test(s) && /• 计划停留：1–2周/.test(s) &&
+      /• 需要的陪伴服务：接机、陪诊 \+ 医疗翻译/.test(s) && /• 同行人员：成年人 18–64岁/.test(s) && /我理解以上服务需要你们先确认/.test(s) &&
+      /我理解以上偏好只是希望/.test(s) && !/\b(I|the|you|and|to)\b/.test(s), flat(s));
+    check("中文: no console errors after filling the form", errors.length === 0, errors.join(" | "));
+    await page.close();
+  }
+
+  // ---------- language switch ----------
+  {
+    const { page, errors } = await openPage(desktop, "index.html");
+    const zhLink = page.locator('.top-bar .lang-switch a[hreflang="zh-CN"]');
+    check("English pages offer 中文 in the top bar and the footer",
+      await zhLink.count() === 1 && (await zhLink.innerText()).trim() === "中文" && await page.locator('.footer__lang a[hreflang="zh-CN"]').count() === 1);
+    await page.locator('.seg__opt:has(input[value="eu"])').click();
+    await zhLink.click();
+    await page.waitForURL(/lang=zh-CN/);
+    await page.waitForSelector("body.is-ready");
+    const u = new URL(page.url());
+    check("switching language keeps the page and the region",
+      /\/index\.html$/.test(u.pathname) && u.searchParams.get("lang") === "zh-CN" && u.searchParams.get("region") === "eu", page.url());
+    check("the Chinese page keeps the € prices", (await page.locator('[data-slot="costTable"]').innerText()).includes("€"));
+    const enHref = await page.locator('.top-bar .lang-switch a[hreflang="en-GB"]').getAttribute("href");
+    check("the link back to English drops ?lang but keeps the region", /^index\.html\?region=eu/.test(enHref) && !/lang=/.test(enHref), enHref);
+    const current = await page.locator(".top-bar .lang-switch [aria-current]").innerText();
+    check("the current language is marked, not linked", current.trim() === "中文", current);
+    const sub = await page.locator('a[href^="rights.html"]').first().getAttribute("href");
+    check("links to other pages keep ?lang=zh-CN", /^rights\.html\?lang=zh-CN/.test(sub), sub);
+    check("no console errors while switching", errors.length === 0, errors.join(" | "));
+    await page.close();
+    const r = await openPage(desktop, "rights.html?lang=zh-CN#emergencies");
+    const back = await r.page.locator('.top-bar .lang-switch a[hreflang="en-GB"]').getAttribute("href");
+    check("sub-pages switch language on the same page", /^rights\.html/.test(back), back);
+    await r.page.close();
+    // on a phone the menu offers the languages too, from anywhere on the page, and the reader stays in the same section
+    const ph = await browser.newContext({ ...devices["iPhone 13"] });
+    const m = await openPage(ph, "index.html");
+    // jump straight there (the site scrolls smoothly, which a test shouldn't wait for)
+    await m.page.evaluate(() => document.getElementById("costs").scrollIntoView({ behavior: "instant" }));
+    await m.page.waitForTimeout(150);
+    await m.page.locator(".nav-toggle").click();
+    const menuZh = m.page.locator('#site-nav .site-nav__lang-list a[hreflang="zh-CN"]');
+    check("phone menu offers 中文", await menuZh.isVisible());
+    await menuZh.click();
+    await m.page.waitForURL(/lang=zh-CN/);
+    await m.page.waitForSelector("body.is-ready");
+    check("switching from the menu keeps the section", new URL(m.page.url()).hash === "#costs", m.page.url());
+    await m.page.waitForTimeout(400);
+    const top = await m.page.evaluate(() => document.getElementById("costs").getBoundingClientRect().top);
+    check("the Chinese page opens at that section", top >= 0 && top < 200, String(top));
+    check("no console errors switching on a phone", m.errors.length === 0, m.errors.join(" | "));
+    await ph.close();
+  }
+
+  // ---------- deep links ----------
+  {
+    const { page } = await openPage(desktop, "index.html#faq-serious");
+    await page.waitForTimeout(300);
+    check("deep link opens the right FAQ tab and question", await page.locator("#faq-serious").evaluate((d) => d.open) &&
+      await page.locator("#faq-tab-visas").getAttribute("aria-selected") === "true");
+    await page.close();
+    const r = await openPage(desktop, "rights.html#emergencies");
+    await r.page.waitForTimeout(300);
+    const y = await r.page.evaluate(() => document.getElementById("emergencies").getBoundingClientRect().top);
+    check("rights.html#emergencies scrolls to the section", y >= 0 && y < 200, String(y));
+    check("rights page shows four emergency levels", await r.page.locator(".level").count() === 4);
+    const sampleHref = await r.page.locator('#money a:has-text("See a sample budget")').getAttribute("href");
+    check("sample link on sub-page points back to the home modal", sampleHref === "index.html#sample", sampleHref);
+    await r.page.close();
+    const s = await openPage(desktop, "index.html#sample");
+    await s.page.waitForTimeout(200);
+    check("index.html#sample opens the modal on load", await s.page.locator("#sample").isVisible());
+    await s.page.close();
+  }
+
+  // ---------- phone, both languages ----------
+  const phone = await browser.newContext({ ...devices["iPhone 13"] });
+  for (const L of LANGS) {
+    for (const p of PAGES) {
+      const { page, errors } = await openPage(phone, p + L.q);
+      const name = "phone: " + p + L.tag;
+      const h = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      check(name + " has no horizontal scroll", h <= 0, String(h));
+      check(name + " no console errors", errors.length === 0, errors.join(" | "));
+      const small = await page.evaluate(() => {
+        const bad = [];
+        document.querySelectorAll("body *").forEach((el) => {
+          if (!el.childNodes.length || el.closest(".sr-only,sup,.fn")) return;
+          const hasText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
+          if (!hasText) return;
+          const fs = parseFloat(getComputedStyle(el).fontSize);
+          if (fs < 15.9 && el.offsetParent !== null) bad.push(el.tagName + "." + el.className + " " + fs);
+        });
+        return bad.slice(0, 5);
+      });
+      check(name + " no visible text under 16px", small.length === 0, small.join(", "));
+      if (p === "index.html") {
+        await page.locator(".nav-toggle").click();
+        check(name + " menu opens", await page.locator("#site-nav").isVisible());
+        await page.locator(".nav-toggle").click();
+        const tooSmall = await page.evaluate(() => Array.from(document.querySelectorAll(".btn, .tab, .dock__btn, .qa__q, .choice, .lang-switch a, .footer__lang-list a, .check"))
+          .filter((el) => el.offsetParent !== null && el.getBoundingClientRect().height < 44).map((el) => el.className + " " + el.getBoundingClientRect().height).slice(0, 5));
+        check(name + " tap targets at least 44px", tooSmall.length === 0, tooSmall.join(", "));
+      }
+      await page.close();
+    }
+  }
+
+  await browser.close();
+  if (server) server.close();
+  const failed = results.filter((r) => !r.ok);
+  for (const r of results) console.log((r.ok ? "PASS " : "FAIL ") + r.name + (r.info && !r.ok ? "  :: " + r.info : ""));
+  console.log("\n" + (results.length - failed.length) + " passed, " + failed.length + " failed");
+  process.exit(failed.length ? 1 : 0);
+})();

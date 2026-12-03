@@ -1,0 +1,12 @@
+{
+  "name": "medibridge-site-tests",
+  "private": true,
+  "description": "Browser tests for the static site (not needed to run or deploy the site).",
+  "scripts": {
+    "test": "node ../check-content.mjs && node smoke.js && node a11y.js"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "playwright": "^1.50.0"
+  }
+}
