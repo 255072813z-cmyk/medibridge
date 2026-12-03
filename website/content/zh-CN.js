@@ -99,7 +99,7 @@ window.MB_CONTENT["zh-CN"] = {
     ],
     verify: "您不必相信我们的承诺。您可以核实我们的流程。",
     // The photo itself is set in config.js (heroPhoto). It is illustrative only — never present the people in it as our team.
-    photoLabel: "示意图"    // shown under the photo; required whenever there is one
+    photoLabel: "示意图（AI 生成）"    // shown under the photo; required whenever there is one. A real, licensed photo: "Illustrative photo"
   },
 
   empathy: {
@@ -314,8 +314,13 @@ window.MB_CONTENT["zh-CN"] = {
 
   hospitals: {
     eyebrow: "医院",
-    title: "三座城市，四家我们可协助您联系的医院",
-    intro: "这些医院设有国际部，接受海外患者预约。我们可以帮您联系这些医院并协调您的就诊。我们称它们为“可协助联系的医院”，而不是“合作医院”——这个称呼只用于签署了书面协议的医院，并会在这里注明签署日期。",
+    // Six cities (client decision, 3 December 2026: Guangzhou, Shenzhen and Chengdu opened, so all seven hospitals are
+    // hospitals we can help you contact). Every fact about a hospital needs a source in data.js; no “world-class” or
+    // “best”, and no “first” or “only” unless an authoritative source says so. “Also in this city” hospitals have no
+    // status: never call them hospitals we can help you contact, and (client, December 2026) no “public information
+    // only” or “we can’t help yet” notes.
+    title: "六座城市，七家我们可协助您联系的医院",
+    intro: "这些医院都设有面向海外患者的国际部或国际医疗服务。我们可以帮您联系这些医院并协调您的就诊。我们称它们为“可协助联系的医院”，而不是“合作医院”——这个称呼只用于签署了书面协议的医院，并会在这里注明签署日期。",
     noContacts: "这里特意不列出医院的电话和地址：您联系我们，由我们与医院协调，这样您就不必面对过时的号码或语言障碍。每家医院都列出了官方信息来源，方便您自己核实。",
     statuses: {
       public: "公开信息",
@@ -326,41 +331,68 @@ window.MB_CONTENT["zh-CN"] = {
     chooser: {
       title: "哪座城市适合您？",
       question: "您现在最看重什么？",
+      // match: the cities an answer points to, when there is more than one (city ids, separated by spaces)
       options: [
-        { value: "beijing", label: "我还没有明确诊断，或者想就复杂、罕见的病情听取第二诊疗意见" },
+        { value: "beijing", match: "beijing chengdu", label: "我还没有明确诊断，或者想就复杂、罕见的病情听取第二诊疗意见" },
         { value: "shanghai", label: "我在了解质子治疗或 CAR-T 等癌症治疗" },
+        { value: "south", match: "shenzhen guangzhou", label: "我更想去华南、离香港近的城市，或者希望诊疗按香港的方式安排" },
         { value: "jinan", label: "我的诊断已经明确，需要控制费用" },
         { value: "unsure", label: "我不确定" }
       ],
       results: {
-        beijing: "**北京**可能最适合您：北京协和医院专长于复杂和罕见疾病，以及第二诊疗意见。",
+        beijing: "**北京**可能最适合您：北京协和医院专长于复杂和罕见疾病，以及第二诊疗意见。**成都**也是一个选择：华西医院位于复旦版医院排行榜的最高等级。",
         shanghai: "**上海**可能最适合您：上海市质子重离子医院和瑞金医院（CAR-T）都在上海。",
+        south: "**深圳**或**广州**可能适合您。香港大学深圳医院采用打包收费、全预约就诊和团队诊疗。在广州，中山大学附属第一医院是广东省国际医疗服务试点医院。",
         jinan: "**济南**可能最适合您：同样是三甲医院，费用通常更低，人也更少。",
         unsure: "这正是[免费评估](#contact)的用处。简单告诉我们一些情况，我们会建议一座城市，并说明理由。"
       },
       note: "这只是一个起点。能否为您提供帮助，由医院的医生决定。"
     },
+    // The city tiles are tabs: choosing one shows that city’s hospitals below. The client’s order, as in the form.
+    citiesLabel: "城市及其医院",
+    citiesHint: "点选城市，查看那里的医院。",
     cities: [
       { id: "beijing", name: "北京", focus: "复杂和罕见疾病、诊断不明、第二诊疗意见。", hospitals: "北京协和医院" },
       { id: "shanghai", name: "上海", focus: "先进的癌症治疗——质子和碳离子治疗、CAR-T——以及大型综合医院。", hospitals: "上海市质子重离子医院 · 瑞金医院" },
-      { id: "jinan", name: "济南", focus: "性价比：同样是三级甲等医院，费用和人流量通常低于北京或上海。最适合诊断明确、预算需要精打细算的患者。", hospitals: "山东大学齐鲁医院" }
+      { id: "guangzhou", name: "广州", focus: "大型综合医院和专科医院，以及广东省面向国际患者的医疗服务试点。", hospitals: "中山大学附属第一医院" },
+      { id: "shenzhen", name: "深圳", focus: "毗邻香港，有一家按香港大学模式管理的医院。", hospitals: "香港大学深圳医院" },
+      { id: "chengdu", name: "成都", focus: "一家规模很大的综合医院，以及口腔专科医院和妇女儿童专科医院。", hospitals: "四川大学华西医院" },
+      { id: "jinan", name: "济南", focus: "性价比：同样是三级甲等医院，费用和人流量通常低于北京或上海。", hospitals: "山东大学齐鲁医院" }
     ],
+    // What the designations on the cards mean: plain descriptions of national designations, not claims about a hospital
+    terms: {
+      title: "卡片上的这些称号是什么意思",
+      list: [
+        { term: "三级甲等（三甲）", text: "中国国家医院等级评审中的最高等级。" },
+        { term: "国家临床重点专科", text: "国家卫生健康主管部门经评审、按临床实力选定的医院科室。" },
+        { term: "国家重点学科", text: "大学里经教育部认定的医学学科。" },
+        { term: "国家医学中心、国家区域医疗中心", text: "由国家卫生健康主管部门选定、在某一领域牵头提供诊疗的医院——面向全国的是国家医学中心，面向一个区域的是国家区域医疗中心。" }
+      ],
+      note: "这些是官方称号，不是排名。凡提到排名，我们都写明是哪个排名，并注明出处。"
+    },
     labels: {
       known: "背景",
       international: "国际患者服务",
       languages: "语言",
-      strengths: "专长",
+      strengths: "优势",
       bestFor: "通常适合",
       fees: "费用",
       process: "评估流程",
       honest: "值得了解",
       alsoInCity: "同城其他医院",
+      alsoNote: "如果其中某家更适合您，请告诉我们——我们会告诉您能怎样安排。",
       source: "官方来源"
     },
+    // strengths: shown on the card, first. alsoInCity: other hospitals in the same city, each with a source.
     list: [
       {
         id: "pumch", city: "beijing", cityName: "北京", status: "contact",
         name: "北京协和医院（PUMCH）", localName: "北京协和医院",
+        strengths: [
+          "疑难罕见病、内分泌、风湿免疫、复杂手术，以及癌症多学科会诊。",
+          "29 个国家临床重点专科。[^pumch]",
+          "国家卫生健康委员会指定的全国疑难重症诊治指导中心之一。[^pumch]"
+        ],
         known: [
           "1921 年在洛克菲勒基金会的支持下创建。",
           "连续 14 年以上位列复旦版《中国医院排行榜》综合排名第一，20 多个专科进入全国前十。[^fudan]"
@@ -368,7 +400,6 @@ window.MB_CONTENT["zh-CN"] = {
         bestFor: "诊断不明的患者、希望听取第二诊疗意见的患者，以及病情复杂的患者。",
         international: "东单院区国际医疗部：单独的挂号和诊室，报告可提供英文版。可与 Cigna、Bupa、MSH、Allianz、Aetna 等国际保险公司直接结算——但这并不代表您的保单涵盖您的治疗。",
         languages: "国际部有讲英语的协调人员。",
-        strengths: "疑难罕见病、内分泌、风湿免疫、复杂手术，以及癌症多学科会诊。",
         process: "先审阅您的病历。只有在您本人到院就诊后，才会决定是否手术。",
         honest: [
           "国际部的收费约为普通门诊的 1.5–2 倍。",
@@ -379,13 +410,15 @@ window.MB_CONTENT["zh-CN"] = {
       {
         id: "sphic", city: "shanghai", cityName: "上海", status: "contact",
         name: "上海市质子重离子医院（SPHIC）", localName: "上海市质子重离子医院",
+        strengths: [
+          "50 多种肿瘤，主要集中在鼻咽癌、脑和颅底肿瘤，以及肺癌、前列腺癌、乳腺癌、胰腺癌和肝癌。"
+        ],
         known: [
           "2015 年 5 月开业，是中国首家同时提供质子和碳离子（重离子）治疗的医院。复旦大学附属肿瘤医院的关联机构。",
           "截至 2026 年 5 月，已治疗超过 9,300 名患者（仅 2025 年就有 1,267 名），其中包括来自美国、英国、法国、韩国、新加坡、罗马尼亚等国家以及港澳台地区的 100 多名境外患者。[^sphic]"
         ],
         bestFor: "希望了解质子或碳离子治疗是否可行的某些实体瘤患者。",
         languages: "工作人员可用多种语言提供帮助，包括英语、德语和日语。",
-        strengths: "50 多种肿瘤，主要集中在鼻咽癌、脑和颅底肿瘤，以及肺癌、前列腺癌、乳腺癌、胰腺癌和肝癌。",
         fees: "公布的固定费用：每疗程 {{money:278000:CNY}}。平均总费用：约 {{money:330000:CNY}}。自 2015 年以来未变。[^sphicfee] 仅供参考；最终费用以医院的书面报价为准。",
         process: "首先远程审阅您的病历和影像，评估是否符合条件。只有中心同意接诊，您才需要出行。",
         honest: [
@@ -397,13 +430,15 @@ window.MB_CONTENT["zh-CN"] = {
       {
         id: "ruijin", city: "shanghai", cityName: "上海", status: "contact",
         name: "瑞金医院", localName: "上海交通大学医学院附属瑞金医院",
-        known: [
-          "1907 年创建。三级甲等医院，位列全国前五。[^fudan] 获得 JCI 认证和 DNV（DIAS，2025）认证。[^ruijin]",
+        strengths: [
+          "CAR-T 细胞治疗，适用于复发或难治性 B 细胞淋巴瘤、多发性骨髓瘤和急性淋巴细胞白血病。",
           "血液科在全国排名前列，内分泌与代谢科在全国也名列前茅。"
+        ],
+        known: [
+          "1907 年创建。三级甲等医院，位列全国前五。[^fudan] 获得 JCI 认证和 DNV（DIAS，2025）认证。[^ruijin]"
         ],
         bestFor: "复发或难治性血液肿瘤、想了解 CAR-T 的患者，以及需要在上海找大型综合医院的患者。",
         international: "国际医疗部，周一至周六 8:00–17:00。可与 20 多家国内外保险公司直接结算——但这并不保证您的保单涵盖您的治疗。[^ruijin]",
-        strengths: "CAR-T 细胞治疗，适用于复发或难治性 B 细胞淋巴瘤、多发性骨髓瘤和急性淋巴细胞白血病。",
         fees: "中国已获批的 CAR-T 产品价格约为 {{money:1000000-1300000:CNY}}；美国的同类产品为 40 万至 50 万美元或更高。住院、检查和其他治疗另行收费。仅供参考；最终费用以医院的书面报价为准。",
         process: "首先远程评估是否符合条件，只有团队同意接诊，您才需要出行。在上海，从采集细胞到监测期结束，预计约需 4–6 周。",
         honest: [
@@ -412,8 +447,101 @@ window.MB_CONTENT["zh-CN"] = {
         source: { label: "www.rjh.com.cn", url: "https://www.rjh.com.cn/" }
       },
       {
+        id: "fahsysu", city: "guangzhou", cityName: "广州", status: "contact",
+        name: "中山大学附属第一医院（中山一院）", localName: "中山大学附属第一医院",
+        strengths: [
+          "30 个国家临床重点专科、5 个国家重点学科，集中在同一家医院。[^fahsysu]",
+          "入选全国首批 8 家“辅导类”国家医学中心创建单位。[^fahsysu]",
+          "广东省首批 25 家国际医疗服务试点医院之一（2026–2027 年）。[^gdpilot]"
+        ],
+        known: [
+          "始建于 1910 年，三级甲等综合医院。[^fahsysu]",
+          "在 2024 年 11 月发布的复旦版《中国医院排行榜》中进入最高等级（A++++）。该等级共 20 家医院，彼此不分先后。[^fudan2023]"
+        ],
+        bestFor: "希望在华南找一家大型综合医院的患者，包括自费或持有国际医疗保险的患者。",
+        international: "2026 年 3 月入选广东省首批 25 家国际医疗服务试点医院（试点期 2026–2027 年）。试点面向港澳台居民、外籍人士和海外华人等自费或持有国际商业保险的人群。[^gdpilot]",
+        honest: [
+          "国际医疗服务试点刚刚开始（2026–2027 年）。出发前，我们会书面确认它对您的就诊意味着什么：预约、付款和语言支持。"
+        ],
+        alsoInCity: [
+          {
+            name: "中山大学肿瘤防治中心", localName: "中山大学肿瘤防治中心", focus: "肿瘤",
+            text: "1964 年创建。国家临床重点专科包括肿瘤科、胸外科、放射治疗科和普通外科，并设有鼻咽癌专科。[^sysucc]"
+          },
+          {
+            name: "中山大学中山眼科中心", localName: "中山大学中山眼科中心", focus: "眼科",
+            text: "国家卫生健康委员会委属委管的眼科专科医院。眼科学是国家重点学科，中心设有眼病防治全国重点实验室。[^zoc]"
+          },
+          {
+            name: "广东省人民医院", localName: "广东省人民医院", focus: "心脏、脑和胸部疾病",
+            text: "1946 年创建；广东省心血管病研究所设在这里。2019 年入选委省共建国家心血管区域医疗中心；18 个国家临床重点专科。[^gdph]"
+          }
+        ],
+        source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
+      },
+      {
+        id: "hkuszh", city: "shenzhen", cityName: "深圳", status: "contact",
+        name: "香港大学深圳医院（港大深圳医院）", localName: "香港大学深圳医院",
+        strengths: [
+          "四大卓越医学中心：心血管医学中心、肿瘤医学中心、骨科医学中心、生殖及产前诊断医学中心。[^hkuszh]",
+          "通过国家级认证的胸痛中心，以及国家高级卒中中心。[^hkuszh]",
+          "引入香港的做法：全科、住院及部分病种打包收费，全预约就诊，团队诊疗。[^hkuszh]"
+        ],
+        known: [
+          "2012 年 7 月开业。由深圳市政府全额投资、引进香港大学现代化管理模式的公立医院，床位 2,000 张。[^hkuszh]",
+          "2015 年 9 月通过澳大利亚医疗服务标准委员会（ACHS）全机构认证；2017 年 11 月成为国家三级甲等综合医院。[^hkuszh]"
+        ],
+        bestFor: "希望诊疗按香港的方式安排——打包收费、全预约就诊、团队诊疗——又想离香港近的患者。",
+        international: "据深圳市政府和香港大学的介绍，医院设有国际医疗中心，按国际标准提供医疗服务和健康评估。[^hkuszh]",
+        honest: [
+          "它不在 2024 年 11 月发布的复旦版排行榜全国 100 家医院之列。[^fudan2023] 如果是罕见或非常复杂的病情，我们可能会建议您去其他城市的医院。"
+        ],
+        alsoInCity: [
+          {
+            name: "深圳市人民医院", localName: "深圳市人民医院", focus: "综合医院",
+            text: "1946 年创建。4 个国家临床重点专科：呼吸与危重症医学科、普通外科、重症医学科和老年医学科。[^szph] 在 2024 年 11 月发布的复旦版排行榜全国 100 家医院中，是唯一的深圳医院。[^fudan2023]"
+          },
+          {
+            name: "北京大学深圳医院", localName: "北京大学深圳医院", focus: "综合医院",
+            text: "1999 年开业，三级甲等综合医院。骨科为国家临床重点专科；医院是国家高级认知障碍诊疗中心建设单位。[^pkush]"
+          }
+        ],
+        source: { label: "深圳市人民政府——医院介绍", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
+      },
+      {
+        id: "wch", city: "chengdu", cityName: "成都", status: "contact",
+        name: "四川大学华西医院（华西医院）", localName: "四川大学华西医院",
+        strengths: [
+          "43 个国家临床重点专科。[^wch]",
+          "医院列出的优势领域包括：肺癌外科、心脏介入、微创胃肠外科，以及中西医结合治疗重症胰腺炎等。[^wch]"
+        ],
+        known: [
+          "始建于 1892 年。床位 4,900 张；2025 年门急诊 764 万人次，手术 22 万台。[^wch]",
+          "在 2023 年 11 月发布的复旦版《中国医院排行榜》中综合排名全国第二。[^fudan2022] 2024 年 11 月发布的下一版改为分等级评价，它进入最高等级（A++++，共 20 家医院）。[^fudan2023]"
+        ],
+        bestFor: "病情复杂或严重、希望在规模很大的综合医院就诊的患者。",
+        international: "医院内设国际医疗中心（又称四川省国际医院）：门诊每天开放，可看大多数常见健康问题、做年度体检；需要专科会诊时，由国际部护士代为预约。医院有英文网页，可预约就诊、查找医生。[^wch]",
+        honest: [
+          "医院非常繁忙，可能需要排队。我们会提前预约，每次就诊都有翻译陪同。"
+        ],
+        alsoInCity: [
+          {
+            name: "四川大学华西口腔医院", localName: "四川大学华西口腔医院", focus: "口腔",
+            text: "前身是 1907 年在成都开设的仁济牙科诊所。国家口腔医学中心、口腔疾病国家临床医学研究中心，拥有 8 个国家临床重点专科。[^hxkq]"
+          },
+          {
+            name: "四川大学华西第二医院", localName: "四川大学华西第二医院", focus: "妇女儿童",
+            text: "前身是 1896 年创办的仁济女医院。国家儿童区域医疗中心；妇产科学和儿科学均为国家重点学科。[^wch2]"
+          }
+        ],
+        source: { label: "wchscu.cn（英文版）", url: "https://wchscu.cn/about_us.html" }
+      },
+      {
         id: "qilu", city: "jinan", cityName: "济南", status: "contact",
         name: "山东大学齐鲁医院", localName: "山东大学齐鲁医院",
+        strengths: [
+          "血液科、急诊医学、康复医学、妇产科、神经外科、心内科和消化内科。"
+        ],
         known: [
           "1890 年创建；国家卫生健康委员会委管医院。",
           "床位 5,000 余张。每年门诊量超过 400 万人次，住院超过 20 万人次，手术超过 12 万台。[^qilu] 位列复旦版《中国医院排行榜》前 20 名。[^fudan]"
@@ -421,56 +549,15 @@ window.MB_CONTENT["zh-CN"] = {
         bestFor: "诊断明确、希望以较低费用获得三甲医院诊疗、避开最拥挤人潮的患者。",
         international: "国际医疗部于 2019 年 11 月开设：20 多个专科、多学科会诊、高端体检、VIP 病房，以及英文病历。",
         languages: "英语服务主要通过国际医疗部和 VIP 服务提供。在医院的普通科室，您需要翻译——而这正是我们提供的服务。",
-        strengths: "血液科、急诊医学、康复医学、妇产科、神经外科、心内科和消化内科。",
-        alsoInCity: "山东省立医院（心血管、神经内科和老年医学见长；英语服务有限）和山东大学第二医院。",
+        alsoInCity: [
+          {
+            name: "山东省立医院", localName: "山东省立医院", focus: "综合医院",
+            text: "前身可追溯到 1897 年。拥有 20 个国家临床重点专科，其中包括心内科、心脏大血管外科、神经外科、妇科、产科和内分泌科。[^sph]"
+          }
+        ],
         source: { label: "www.qiluhospital.com", url: "https://www.qiluhospital.com/" }
       }
-    ],
-    // Planned cities (client decision, December 2026): Guangzhou, Shenzhen and Chengdu are in the form, but we don’t
-    // coordinate care there yet. One major hospital per city, from public information only: every fact needs a source
-    // in data.js, no “world-class” or “best”. The “Planned city” label carries the status (client decision, 3 December
-    // 2026: no “we can’t help yet” notes on the cards), so nothing here may suggest we can already arrange care there.
-    planned: {
-      title: "拟覆盖城市：广州、深圳、成都",
-      intro: "这是我们下一步计划覆盖的三座城市。下面为每座城市介绍一家大型医院，并注明信息来源。如果您对其中某座城市感兴趣，可以在[咨询表单](#contact)里选择，我们会在回复中告诉您有哪些选择。",
-      list: [
-        {
-          id: "fahsysu", city: "guangzhou", cityName: "广州", status: "planned",
-          name: "中山大学附属第一医院（中山一院）", localName: "中山大学附属第一医院",
-          known: [
-            "始建于 1910 年，三级甲等综合医院。[^fahsysu]",
-            "在 2024 年 11 月发布的复旦版《中国医院排行榜》中进入最高等级（A++++）。该等级共 20 家医院，彼此不分先后。[^fudan2023]"
-          ],
-          international: "2026 年 3 月入选广东省首批 25 家国际医疗服务试点医院（试点期 2026–2027 年）。试点面向港澳台居民、外籍人士和海外华人等自费或持有国际商业保险的人群。[^gdpilot]",
-          alsoInCity: "广东省人民医院、中山大学肿瘤防治中心、中山大学中山眼科中心（眼科）。",
-          source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
-        },
-        {
-          id: "hkuszh", city: "shenzhen", cityName: "深圳", status: "planned",
-          name: "香港大学深圳医院（港大深圳医院）", localName: "香港大学深圳医院",
-          known: [
-            "2012 年 7 月开业。由深圳市政府全额投资、引进香港大学现代化管理模式的公立医院，床位 2,000 张。[^hkuszh]",
-            "2015 年 9 月通过澳大利亚医疗服务标准委员会（ACHS）全机构认证；2017 年 11 月成为国家三级甲等综合医院。[^hkuszh]"
-          ],
-          international: "据深圳市政府和香港大学的介绍，医院设有国际医疗中心，按国际标准提供医疗服务和健康评估。[^hkuszh]",
-          strengths: "引入香港的做法：全科、住院及部分病种打包收费，全预约就诊，团队诊疗。[^hkuszh]",
-          alsoInCity: "深圳市人民医院（2024 年 11 月发布的复旦版排行榜全国 100 家医院中唯一的深圳医院）[^fudan2023]、北京大学深圳医院。",
-          source: { label: "深圳市人民政府——医院介绍", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
-        },
-        {
-          id: "wch", city: "chengdu", cityName: "成都", status: "planned",
-          name: "四川大学华西医院（华西医院）", localName: "四川大学华西医院",
-          known: [
-            "始建于 1892 年。床位 4,900 张；2025 年门急诊 764 万人次，手术 22 万台。[^wch]",
-            "在 2023 年 11 月发布的复旦版《中国医院排行榜》中综合排名全国第二。[^fudan2022] 2024 年 11 月发布的下一版改为分等级评价，它进入最高等级（A++++，共 20 家医院）。[^fudan2023]"
-          ],
-          international: "医院内设国际医疗中心（又称四川省国际医院）：门诊每天开放，可看大多数常见健康问题、做年度体检；需要专科会诊时，由国际部护士代为预约。医院有英文网页，可预约就诊、查找医生。[^wch]",
-          strengths: "医院列出的优势领域包括：肺癌外科、心脏介入、微创胃肠外科，以及中西医结合治疗重症胰腺炎等。[^wch]",
-          alsoInCity: "四川省人民医院。",
-          source: { label: "wchscu.cn（英文版）", url: "https://wchscu.cn/about_us.html" }
-        }
-      ]
-    }
+    ]
   },
 
   treatments: {
@@ -483,43 +570,43 @@ window.MB_CONTENT["zh-CN"] = {
         icon: "smile", title: "口腔：种植牙和全口治疗",
         suits: "在本国私立机构报价很高的人，或需要种多颗牙的人。",
         stay: "首次就诊约 5 天，3–6 个月后再来一次，安装最终牙冠。",
-        where: "三座城市的三甲医院都可以——评估后我们会给出建议。"
+        where: "六座城市的三甲医院都可以——评估后我们会给出建议。在成都，四川大学华西口腔医院是国家口腔医学中心。[^hxkq]"
       },
       {
         icon: "activity", title: "骨科：髋关节和膝关节置换",
         suits: "正受疼痛折磨、在本国面临漫长等待的人。",
         stay: "膝关节置换约 14 天，直到外科医生确认您适合乘机。",
-        where: "北京、上海或济南的三甲医院——评估后我们会给出建议。"
+        where: "六座城市的三甲医院都可以——评估后我们会给出建议。在深圳，骨科是香港大学深圳医院的四大卓越医学中心之一。[^hkuszh]"
       },
       {
         icon: "eye", title: "眼科：白内障和视力矫正",
         suits: "白内障手术在本国面临漫长等待或私立费用高昂的人，以及考虑视力矫正的成年人。",
         stay: "通常停留时间较短。外科医生会告诉您何时可以安全乘机，您的计划会列明具体天数。",
-        where: "三座城市的三甲医院都可以——评估后我们会给出建议。"
+        where: "六座城市的三甲医院都可以——评估后我们会给出建议。在广州，中山大学中山眼科中心是眼科专科医院。[^zoc]"
       },
       {
         icon: "target", title: "肿瘤诊疗：质子治疗、CAR-T 和第二诊疗意见",
         suits: "想听取第二诊疗意见或寻找其他选择的人——包括在本国被告知已无计可施的人。审阅不能保证一定有新的选择，但能给您一个答案。",
         stay: "第二诊疗意见就诊 5–7 天。CAR-T 在上海约 4–6 周。质子治疗一个疗程通常持续数周，具体安排由医院确认。",
-        where: "上海：上海市质子重离子医院；瑞金医院（CAR-T）。北京：北京协和医院（多学科会诊）。"
+        where: "上海：上海市质子重离子医院；瑞金医院（CAR-T）。北京：北京协和医院（多学科会诊）。广州：中山大学肿瘤防治中心（肿瘤专科医院）。[^sysucc]"
       },
       {
         icon: "heart", title: "心脏与循环系统",
         suits: "需要检查或治疗心脏问题、又不想久等的人。",
         stay: "取决于检查或手术项目——会写在您的计划里。",
-        where: "济南：齐鲁医院（心内科）；山东省立医院（心血管内科）。"
+        where: "广州：广东省人民医院（2019 年入选委省共建国家心血管区域医疗中心）。[^gdph] 深圳：香港大学深圳医院（心血管医学中心，四大卓越医学中心之一）。[^hkuszh] 济南：齐鲁医院（心内科）；山东省立医院（心内科、心脏大血管外科）。[^sph]"
       },
       {
         icon: "clipboard", title: "全面体检",
         suits: "希望做一次全面检查、并在几天内拿到英文解读结果的人。",
         stay: "3–5 天。",
-        where: "济南：齐鲁医院（国际医疗部高端体检）。其他城市可按需安排。"
+        where: "济南：齐鲁医院（国际医疗部高端体检）。深圳和成都：香港大学深圳医院和华西医院的国际医疗中心。[^hkuszh][^wch] 其他城市可按需安排。"
       },
       {
         icon: "leaf", title: "中医与康复",
         suits: "长期疼痛、癌症治疗后恢复期或术后康复的人——作为常规治疗的补充，而不是替代。",
         stay: "取决于具体方案——会写在您的计划里。",
-        where: "济南：齐鲁医院（康复医学科）。三座城市的中医科和中医医院均可按需安排。"
+        where: "济南：齐鲁医院（康复医学科）。六座城市的中医科和中医医院均可按需安排。"
       }
     ]
   },
@@ -707,7 +794,7 @@ window.MB_CONTENT["zh-CN"] = {
     earnTitle: "我们的工作方式",
     earn: [
       { title: "我们靠什么赚钱", text: "靠服务费——您在决定之前就能看到书面金额。医疗费用直接付给医院。" },
-      { title: "没有隐藏佣金", text: "我们不收医院的暗中回扣。如果医院曾就您的诊疗向我们支付任何款项，我们会在您决定之前书面告知您。" },
+      { title: "不收医院任何费用", text: "我们只向您收费。我们不收任何医院的佣金、转介费或其他款项——所以我们推荐某家医院，只因为它适合您，而不是因为它付钱给我们。" },
       { title: "不收“加急费”或“关系费”", text: "我们无法帮您花钱插队，也从不为此收费。" },
       { title: "员工不拿提成", text: "我们的协调员和翻译不会从您购买的附加服务中拿任何提成，所以没有人有理由向您推销。" }
     ],
@@ -1168,12 +1255,11 @@ window.MB_CONTENT["zh-CN"] = {
             "我还不确定"
           ]
         },
-        // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026).
-        // Guangzhou, Shenzhen and Chengdu are planned cities (hospitals.planned): we don’t coordinate care there yet.
-        // Choosing a city is a wish — never imply we already work there.
+        // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026;
+        // Guangzhou, Shenzhen and Chengdu opened 3 December 2026). Choosing a city is a wish, not a booking.
         destination: {
           label: "意向城市",
-          hint: "如果您已有想去的城市，可以在这里选择。广州、深圳、成都是我们下一步计划覆盖的城市；北京、上海、济南，我们会告诉您在那里可以协助联系哪些医院。",
+          hint: "如果您已有想去的城市，可以在这里选择。我们会告诉您在那里可以协助联系哪些医院。",
           placeholder: "还没确定",
           options: [
             { value: "beijing", label: "北京" },
@@ -1437,7 +1523,7 @@ window.MB_CONTENT["zh-CN"] = {
       terms: [
         { title: "1. 我们做什么", text: "按您所选套餐提供协调服务，服务期限和服务时间按约定执行，并达到附件中的服务标准。[服务时间和标准：TO BE FILLED]" },
         { title: "2. 我们不做什么", text: "我们不诊断、不治疗，也不提供医疗建议；我们也不是急救服务机构。所有医疗决定都由医院和医生与您共同作出。" },
-        { title: "3. 费用", text: "我们的服务费在本合同中确定，并支付给我们。医疗费用直接支付给医院。如果医院曾就您的诊疗向我们支付任何款项，我们会在您决定之前书面向您披露。" },
+        { title: "3. 费用", text: "我们的服务费在本合同中确定，并支付给我们。医疗费用直接支付给医院。我们不收任何医院的佣金、转介费或其他款项。" },
         { title: "4. 您的预算", text: "您会收到一份列明预计费用和最坏情况费用的书面预算。未经您书面同意，不会增加任何项目；任何变更都会先附上修订后的预算。" },
         { title: "5. 您的权利", text: "您可以选择医院和医生、拒绝任何治疗、要求第二诊疗意见、更换协调员或翻译、拒绝附加服务，并随时暂停或取消我们的服务。支付了我们的服务费、已经出行或预订了酒店，都绝不会限制这些权利。" },
         { title: "6. 终止与退款", text: "我们服务费的退款取决于所处的阶段：[退款时间表：TO BE FILLED]。如果我们出于安全原因拒绝继续服务，会退还尚未提供服务的费用。支付给医院的款项按医院自己的退款规定处理；我们协助办理手续。" },
@@ -1506,7 +1592,7 @@ window.MB_CONTENT["zh-CN"] = {
           "医疗费用直接支付给医院——绝不经过我们。",
           "我们的服务费事先以书面形式约定。",
           "书面预算逐项列明预计费用和最坏情况费用。未经患者书面同意，不会增加任何项目。",
-          "没有隐藏佣金：医院就患者诊疗向我们支付的任何款项，都会书面披露。",
+          "不收医院任何费用：我们不收任何医院的佣金、转介费或其他款项。",
           "我们不安排贷款或融资。",
           "在医院出具书面报价之前，所有价格均仅供参考。"
         ]

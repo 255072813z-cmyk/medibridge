@@ -3,6 +3,9 @@
 # 发布前先运行内容检查：当 config.js 的 draftMode 改为 false 后，
 # 只要还有未填写的设置、未就绪却被宣传的服务或 noindex，发布就会被拦下。
 #
+# 分两步（2026-12-03 起）：build 检查内容并上传网站文件；deploy 等 build 完成后再发布。
+# 上传完成后才开始发布，可以减少偶发的 “No artifacts named github-pages” 错误。
+#
 # 使用方法：仓库 Settings → Pages → Build and deployment → Source 选 “GitHub Actions”。
 # 如果 GitHub 提示某个 action 版本过旧，按提示把 @v 后面的版本号改成新版本即可。
 name: Deploy website to GitHub Pages
@@ -26,11 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,5 +42,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

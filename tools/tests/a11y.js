@@ -68,6 +68,20 @@ function report(label, r) {
     total += report("form (all groups shown, errors listed)" + tag, await audit(p2, "#contact"));
     await p2.close();
   }
+  // every city's hospitals: the city tiles are tabs and only the selected city's panel shows, so audit each in turn
+  for (const [q, tag] of LANGS) {
+    const p3 = await ctx.newPage();
+    await p3.goto(BASE + "index.html" + q);
+    await p3.waitForSelector("body.is-ready");
+    const ids = await p3.$$eval('#hospitals [role="tab"]', (ts) => ts.map((t) => t.id));
+    for (const id of ids.slice(1)) {
+      await p3.click("#" + id);
+      await p3.waitForTimeout(350); // let border and shadow transitions settle
+      await p3.evaluate(() => document.querySelectorAll("#hospitals details").forEach((d) => (d.open = true)));
+      total += report("hospitals: " + id.replace("hosp-tab-", "") + tag, await audit(p3, "#hospitals"));
+    }
+    await p3.close();
+  }
   await b.close();
   if (server) server.close();
   process.exit(total ? 1 : 0);

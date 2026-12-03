@@ -47,8 +47,10 @@ window.MB_CONFIG = {
   heroPhoto: {
     src: "assets/img/hero/hero-1008.jpg",
     webp: "assets/img/hero/hero-672.webp 672w, assets/img/hero/hero-1008.webp 1008w, assets/img/hero/hero-1344.webp 1344w",
-    source: "",   // e.g. "Stock photo, [library] #123456, bought 3 Dec 2026" — or who took or made it
-    licence: ""   // e.g. "Commercial licence incl. healthcare advertising; model releases held by [library]"
+    // The client made this image with an AI tool and decided to keep it (3 December 2026), labelled as AI-generated
+    // (hero.photoLabel). Record only — neither line is shown on the page.
+    source: "AI-generated image, made by the site owner (owner\u2019s statement, 3 December 2026)",
+    licence: ""   // TO BE FILLED: which AI tool, and that its terms allow commercial use, including healthcare advertising
   },
 
   contact: {

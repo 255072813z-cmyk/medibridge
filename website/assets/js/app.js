@@ -790,29 +790,70 @@
       items + '<h3 class="subhead">' + fmt(s.moreTitle) + "</h3>" + more + sectionClose;
   }
 
-  // nested: a card under a sub-heading (the planned cities), so its headings sit one level lower
+  // the Chinese name under the English one; skipped when the name already contains it (the Chinese version)
+  function localNameHTML(name, localName, cls) {
+    return localName && String(name).indexOf(localName) === -1 ? '<span class="' + cls + '" lang="zh-CN">' + esc(localName) + "</span>" : "";
+  }
+
+  // Other hospitals in the same city (hospitals.list[].alsoInCity): public information, each with its strengths and source
+  function renderAlsoInCity(items, hl) {
+    if (!items || !items.length) return "";
+    var Lb = C.hospitals.labels;
+    return '<div class="also"><' + hl + ' class="hcard__label">' + icon("building") + esc(Lb.alsoInCity) + "</" + hl + ">" +
+      (Lb.alsoNote ? '<p class="also__note">' + fmt(Lb.alsoNote) + "</p>" : "") +
+      '<ul class="also__list">' + items.map(function (o) {
+        var ln = localNameHTML(o.name, o.localName, "also__local");
+        // a plain space, not a margin, so a Chinese name that wraps to the next line starts flush left
+        return '<li class="also__item"><p class="also__name"><strong>' + fmt(o.name) + "</strong>" + (ln ? " " + ln : "") + "</p>" +
+          (o.focus ? '<p class="also__focus">' + fmt(o.focus) + "</p>" : "") +
+          '<p class="also__text">' + fmt(o.text) + "</p></li>";
+      }).join("") + "</ul></div>";
+  }
+
+  // nested: a card under a sub-heading (planned cities, when there are any), so its headings sit one level lower.
+  // Strengths come first and stay visible; practical details (international service, languages, fees, process, source)
+  // sit behind "Show details". On wide screens the first card spans both columns when the number of cards is odd.
   function renderHospitalCard(h, nested) {
     var Lb = C.hospitals.labels;
     var hn = nested ? "h4" : "h3", hl = nested ? "h5" : "h4";
-    var rows = [["international", h.international], ["languages", h.languages], ["strengths", h.strengths],
-      ["fees", h.fees], ["process", h.process], ["alsoInCity", h.alsoInCity]]
+    var label = function (key, ic) { return "<" + hl + ' class="hcard__label">' + (ic ? icon(ic) : "") + esc(Lb[key]) + "</" + hl + ">"; };
+    var rows = [["international", h.international], ["languages", h.languages], ["fees", h.fees], ["process", h.process]]
       .filter(function (x) { return x[1]; })
       .map(function (x) { return '<div class="facts__row"><dt>' + esc(Lb[x[0]]) + "</dt><dd>" + fmt(x[1]) + "</dd></div>"; })
       .join("");
     if (h.source) {
       rows += '<div class="facts__row"><dt>' + esc(Lb.source) + "</dt><dd>" + linkHTML(esc(h.source.label), h.source.url) + "</dd></div>";
     }
+    var strengths = h.strengths ? [].concat(h.strengths) : [];
+    // "Worth knowing" sits with the strengths when the card also lists other hospitals, so the two columns of a wide
+    // card come out about even; otherwise it heads the second column
+    var honest = h.honest ? '<div class="honest">' + label("honest", "info") + list(h.honest, "list list--dots") + "</div>" : "";
+    var hasAlso = !!(h.alsoInCity && h.alsoInCity.length);
     return '<article class="hcard" id="hospital-' + esc(h.id) + '" data-city="' + esc(h.city) + '">' +
       '<div class="hcard__head"><p class="hcard__city">' + icon("pin") + fmt(h.cityName) + "</p>" +
       "<" + hn + ' class="hcard__name">' + fmt(h.name) + "</" + hn + ">" +
-      // the Chinese name under the English one; skipped when the heading already contains it (the Chinese version)
-      (h.localName && h.name.indexOf(h.localName) === -1 ? '<p class="hcard__local" lang="zh-CN">' + esc(h.localName) + "</p>" : "") +
+      (localNameHTML(h.name, h.localName, "hcard__local") ? '<p class="hcard__local" lang="zh-CN">' + esc(h.localName) + "</p>" : "") +
       '<p class="status status--' + esc(h.status) + '">' + esc(C.hospitals.statuses[h.status] || "") + "</p></div>" +
-      "<" + hl + ' class="hcard__label">' + esc(Lb.known) + "</" + hl + ">" + list(h.known, "list list--dots") +
+      '<div class="hcard__body"><div class="hcard__main">' +
+      (strengths.length ? '<div class="hcard__strengths">' + label("strengths") + list(strengths, "list list--check", "check") + "</div>" : "") +
+      label("known") + list(h.known, "list list--dots") +
       (h.bestFor ? '<p class="hcard__best"><strong>' + esc(Lb.bestFor) + ":</strong> " + fmt(h.bestFor) + "</p>" : "") +
-      (h.honest ? '<div class="honest"><' + hl + ' class="hcard__label">' + icon("info") + esc(Lb.honest) + "</" + hl + ">" + list(h.honest, "list list--dots") + "</div>" : "") +
-      '<details class="hcard__more"><summary>' + esc(C.ui.showDetails) + icon("chevron") + '</summary><dl class="facts">' + rows + "</dl></details>" +
-      "</article>";
+      (hasAlso ? honest : "") +
+      '</div><div class="hcard__side">' +
+      (hasAlso ? "" : honest) +
+      renderAlsoInCity(h.alsoInCity, hl) +
+      (rows ? '<details class="hcard__more"><summary>' + esc(C.ui.showDetails) + icon("chevron") + '</summary><dl class="facts">' + rows + "</dl></details>" : "") +
+      "</div></div></article>";
+  }
+
+  // What the designations on the cards mean (hospitals.terms)
+  function renderTerms(T) {
+    if (!T || !T.list || !T.list.length) return "";
+    return '<div class="terms"><h3 class="terms__title">' + fmt(T.title) + "</h3>" +
+      '<dl class="terms__list">' + T.list.map(function (t) {
+        return '<div class="terms__item"><dt>' + fmt(t.term) + "</dt><dd>" + fmt(t.text) + "</dd></div>";
+      }).join("") + "</dl>" +
+      (T.note ? '<p class="terms__note">' + fmt(T.note) + "</p>" : "") + "</div>";
   }
 
   function renderHospitals() {
@@ -826,19 +867,31 @@
       }).join("") + "</fieldset>" +
       '<div class="chooser__result" aria-live="polite" data-chooser-result></div>' +
       '<p class="chooser__note">' + fmt(ch.note) + "</p></div>";
-    var cities = '<ul class="cities">' + H.cities.map(function (cy) {
-      return '<li class="city" data-city="' + esc(cy.id) + '"><h3 class="city__name">' + icon("pin") + fmt(cy.name) + "</h3>" +
-        '<p class="city__focus">' + fmt(cy.focus) + "</p><p class=\"city__hosp\">" + fmt(cy.hospitals) + "</p></li>";
-    }).join("") + "</ul>";
+    // The city tiles are tabs: each shows that city's hospitals in the panel below (the first city to begin with)
+    var cities = '<div class="cities-col"><p class="cities__hint" id="cities-hint">' + fmt(H.citiesHint) + "</p>" +
+      '<div class="cities" role="tablist" aria-label="' + esc(H.citiesLabel) + '" aria-describedby="cities-hint">' +
+      H.cities.map(function (cy, i) {
+        return '<button type="button" role="tab" class="city" id="hosp-tab-' + esc(cy.id) + '" aria-controls="hosp-panel-' + esc(cy.id) + '"' +
+          ' aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '" data-city="' + esc(cy.id) + '">' +
+          '<span class="city__name">' + icon("pin") + fmt(cy.name) + "</span>" +
+          '<span class="city__focus">' + fmt(cy.focus) + '</span><span class="city__hosp">' + fmt(cy.hospitals) + "</span></button>";
+      }).join("") + "</div></div>";
+    var panels = H.cities.map(function (cy, i) {
+      var hs = H.list.filter(function (h) { return h.city === cy.id; });
+      return '<div role="tabpanel" class="tabpanel city-panel" id="hosp-panel-' + esc(cy.id) + '" aria-labelledby="hosp-tab-' + esc(cy.id) + '"' +
+        (i === 0 ? "" : " hidden") + '><div class="hospitals">' + hs.map(function (h) { return renderHospitalCard(h); }).join("") + "</div></div>";
+    }).join("");
     return sectionOpen("hospitals", "section--white", H.eyebrow, H.title, H.intro) +
       '<p class="note-box">' + icon("shield") + "<span>" + fmt(H.noContacts) + "</span></p>" +
       '<div class="city-wrap">' + chooser + cities + "</div>" +
-      '<div class="hospitals">' + H.list.map(function (h) { return renderHospitalCard(h); }).join("") + "</div>" +
+      panels +
+      renderTerms(H.terms) +
       renderPlannedCities(H.planned) +
       sectionClose;
   }
 
-  // Cities in the form that we don't cover yet: one hospital each, from public information (hospitals.planned)
+  // Cities we don't cover yet, if any (hospitals.planned): one hospital each, from public information. Since 3 December
+  // 2026 all six cities in the form are covered, so there is no hospitals.planned and nothing is shown.
   function renderPlannedCities(P) {
     if (!P || !P.list || !P.list.length) return "";
     return '<div class="planned" id="planned-cities"><h3 class="subhead">' + fmt(P.title) + "</h3>" +
@@ -1471,9 +1524,21 @@
   function onCity(value) {
     var res = $("[data-chooser-result]");
     if (res) { res.innerHTML = "<p>" + fmt(C.hospitals.chooser.results[value] || "") + "</p>"; carryLang(res); }
+    // an answer can point to more than one city: option.match lists their ids, separated by spaces
+    var opt = C.hospitals.chooser.options.filter(function (o) { return o.value === value; })[0];
+    var match = String((opt && opt.match) || value).split(/\s+/);
     each($$(".city, .hcard"), function (el) {
-      el.classList.toggle("is-match", el.getAttribute("data-city") === value);
+      el.classList.toggle("is-match", match.indexOf(el.getAttribute("data-city")) !== -1);
     });
+    var tab = document.getElementById("hosp-tab-" + match[0]);
+    if (tab) selectTab(tab, false);
+  }
+
+  // On narrow screens a city's panel sits below all six tiles: after a tap, bring it into view
+  function revealCityPanel(tab) {
+    var p = document.getElementById(tab.getAttribute("aria-controls"));
+    if (!p || !window.matchMedia || !window.matchMedia("(max-width: 979px)").matches) return;
+    if (p.getBoundingClientRect().top > window.innerHeight * 0.75) p.scrollIntoView({ block: "start" });
   }
 
   function firstEmptySelect() {
@@ -1659,6 +1724,11 @@
     }
     var el = document.getElementById(h);
     if (!el) return;
+    var inPanel = closest(el, '[role="tabpanel"]');
+    if (inPanel && inPanel.hidden) {
+      var panelTab = document.getElementById(inPanel.getAttribute("aria-labelledby"));
+      if (panelTab) selectTab(panelTab, false);
+    }
     if (el.tagName === "DETAILS") {
       var panel = closest(el, '[role="tabpanel"]');
       var tab = panel && document.getElementById(panel.getAttribute("aria-labelledby"));
@@ -1705,7 +1775,7 @@
       if ((a = closest(t, "[data-open-sample]"))) { e.preventDefault(); openModal(a.getAttribute("data-open-sample"), a); toggleNav(false); return; }
       if ((a = closest(t, "[data-close-modal]"))) { e.preventDefault(); closeModal(); return; }
       if (closest(t, "[data-print-sample]")) { printSample(); return; }
-      if ((a = closest(t, '[role="tab"]'))) { selectTab(a, true); return; }
+      if ((a = closest(t, '[role="tab"]'))) { selectTab(a, true); if (a.classList.contains("city")) revealCityPanel(a); return; }
       if ((a = closest(t, "[data-faq-all]"))) {
         var panel = closest(a, '[role="tabpanel"]');
         var open = a.getAttribute("data-faq-all") === "open";

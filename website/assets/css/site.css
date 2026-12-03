@@ -536,15 +536,32 @@ main:focus { outline: none; }
 .chooser__result:not(:empty) { background: var(--white); border-left: 3px solid var(--gold); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; }
 .chooser__note { font-size: 1rem; color: var(--muted); }
 .cities { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-.city { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 24px; transition: border-color .25s, box-shadow .25s; }
+/* six cities: two columns of tiles from tablet width up */
+@media (min-width: 640px) { .cities { grid-template-columns: 1fr 1fr; } }
+/* the city tiles are tabs (buttons): the selected city is filled, like the other tabs on the site */
+.cities__hint { font-size: 1rem; color: var(--muted); margin: 0 0 10px; }
+.city { display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; transition: border-color .25s, box-shadow .25s; } /* colours switch at once: no low-contrast moment mid-fade */
 .section--white .city { background: var(--paper); }
-.city__name { display: flex; align-items: center; gap: .4em; margin-bottom: .25em; }
+.city:hover { border-color: var(--teal-700); }
+.city > span { display: block; }
+.city > .city__name { display: flex; align-items: center; gap: .4em; margin-bottom: .25em; font-family: var(--serif); font-weight: 600; font-size: 1.375rem; line-height: 1.25; }
 .city__name .icon { color: var(--gold-text); }
 .city__focus { font-weight: 600; color: var(--teal-800); margin-bottom: .3em; }
 .city__hosp { font-size: 1rem; color: var(--muted); }
+.section--white .city[aria-selected="true"] { background: var(--teal-900); border-color: var(--teal-900); color: #fff; }
+.city[aria-selected="true"] .city__focus, .city[aria-selected="true"] .city__hosp { color: var(--teal-100); }
+.city[aria-selected="true"] .city__name .icon { color: var(--gold); }
+.city-panel { margin-top: 28px; }
+.city-panel:focus-visible { outline-offset: 6px; }
 .is-match { border-color: var(--teal-700) !important; box-shadow: 0 0 0 3px var(--teal-100); }
 .hospitals { display: grid; gap: 24px; }
 @media (min-width: 900px) { .hospitals { grid-template-columns: 1fr 1fr; } }
+/* an odd number of cards (seven hospitals): the first card spans both columns, its body in two columns */
+@media (min-width: 900px) { .hospitals > .hcard:first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1000px) {
+  .hospitals > .hcard:first-child:nth-last-child(odd) .hcard__body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .hospitals > .hcard:first-child:nth-last-child(odd) .hcard__side > :first-child { margin-top: 20px; }
+}
 /* the three planned cities side by side on wide screens, rather than two and one */
 @media (min-width: 1200px) { .planned .hospitals { grid-template-columns: repeat(3, minmax(0, 1fr)); } .planned .hcard { padding: 30px 28px; } .planned .hcard__name { font-size: 1.4375rem; } }
 .hcard { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
@@ -571,6 +588,28 @@ main:focus { outline: none; }
 .facts__row { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .facts__row dt { font-weight: 700; color: var(--ink); }
 .facts__row dd { margin: 0; }
+/* strengths: first thing on each card, always visible */
+.hcard__strengths { background: var(--teal-50); border-radius: var(--radius-sm); padding: 2px 20px 12px; margin-top: 20px; }
+.hcard__strengths .hcard__label { color: var(--teal-900); margin-top: .9em; }
+.hcard__strengths .list li:last-child { margin-bottom: 0; }
+/* other hospitals in the same city: public information, each with its strengths */
+.also { margin-top: 20px; }
+.also__note { font-size: 1rem; color: var(--muted); margin: 0 0 .7em; }
+.also__list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.also__item { padding: 12px 0 14px; border-bottom: 1px solid var(--line); }
+.also__name { margin: 0; color: var(--ink); line-height: 1.4; }
+.also__local { display: inline-block; color: var(--muted); }
+.also__focus { margin: .15em 0 .3em; font-size: 1rem; font-weight: 600; color: var(--gold-text); }
+.also__text { margin: 0; }
+/* what the designations on the cards mean */
+.terms { margin: 32px 0; padding: 20px 26px 22px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); }
+.terms__title { font-family: var(--sans); font-size: 1.0625rem; font-weight: 700; margin: 0 0 14px; }
+.terms__list { margin: 0; display: grid; gap: 16px 32px; }
+@media (min-width: 720px) { .terms__list { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1200px) { .terms__list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.terms__item dt { font-weight: 700; color: var(--teal-900); margin-bottom: .2em; }
+.terms__item dd { margin: 0; font-size: 1rem; }
+.terms__note { margin: 16px 0 0; font-size: 1rem; color: var(--muted); }
 
 /* ---------- treatments, expectations ---------- */
 .treat__dl { margin: 0; }
@@ -1148,4 +1187,6 @@ body.modal-open { overflow: hidden; }
   body.print-sample .modal__backdrop, body.print-sample .modal__head .modal__close, body.print-sample .modal__foot, body.print-sample .tabs { display: none !important; }
   body.print-sample .modal__dialog { position: static; max-height: none; height: auto; overflow: visible; box-shadow: none; padding: 0; }
   body.print-sample .tabpanel[hidden] { display: block !important; break-before: page; }
+  /* a printed home page shows every city's hospitals, not only the selected tab */
+  body:not(.print-sample) .city-panel[hidden] { display: block !important; }
 }

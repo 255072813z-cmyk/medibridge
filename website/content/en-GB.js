@@ -105,7 +105,7 @@ window.MB_CONTENT["en-GB"] = {
     ],
     verify: "You don’t have to trust our promises. You can verify our process.",
     // The photo itself is set in config.js (heroPhoto). It is illustrative only — never present the people in it as our team.
-    photoLabel: "Illustrative photo"    // shown under the photo; required whenever there is one
+    photoLabel: "Illustrative image (AI-generated)"    // shown under the photo; required whenever there is one. A real, licensed photo: "Illustrative photo"
   },
 
   empathy: {
@@ -320,8 +320,13 @@ window.MB_CONTENT["en-GB"] = {
 
   hospitals: {
     eyebrow: "Hospitals",
-    title: "Three cities, four hospitals we can help you reach",
-    intro: "These hospitals have international departments that accept bookings from patients abroad. We can help you contact them and coordinate your case. We call them ‘hospitals we can help you contact’, not ‘partner hospitals’ — we keep that term for hospitals with a signed written agreement, shown here with its date.",
+    // Six cities (client decision, 3 December 2026: Guangzhou, Shenzhen and Chengdu opened, so all seven hospitals are
+    // hospitals we can help you contact). Every fact about a hospital needs a source in data.js; no “world-class” or
+    // “best”, and no “first” or “only” unless an authoritative source says so. “Also in this city” hospitals have no
+    // status: never call them hospitals we can help you contact, and (client, December 2026) no “public information
+    // only” or “we can’t help yet” notes.
+    title: "Six cities, seven hospitals we can help you reach",
+    intro: "Each of these hospitals has an international department or service for patients from abroad. We can help you contact them and coordinate your case. We call them ‘hospitals we can help you contact’, not ‘partner hospitals’ — we keep that term for hospitals with a signed written agreement, shown here with its date.",
     noContacts: "You won’t find hospital phone numbers or addresses here, on purpose: you contact us and we coordinate with the hospital, so you never have to deal with out-of-date numbers or a language barrier. Each hospital’s official source is listed so you can check it yourself.",
     statuses: {
       public: "Public information",
@@ -332,25 +337,45 @@ window.MB_CONTENT["en-GB"] = {
     chooser: {
       title: "Which city fits you?",
       question: "What matters most to you right now?",
+      // match: the cities an answer points to, when there is more than one (city ids, separated by spaces)
       options: [
-        { value: "beijing", label: "I don’t have a clear diagnosis, or I want a second opinion on something complex or rare" },
+        { value: "beijing", match: "beijing chengdu", label: "I don’t have a clear diagnosis, or I want a second opinion on something complex or rare" },
         { value: "shanghai", label: "I’m looking into cancer treatment such as proton therapy or CAR-T" },
+        { value: "south", match: "shenzhen guangzhou", label: "I’d prefer southern China, near Hong Kong, or care organised the Hong Kong way" },
         { value: "jinan", label: "My diagnosis is clear and I need to keep costs down" },
         { value: "unsure", label: "I’m not sure" }
       ],
       results: {
-        beijing: "**Beijing** may suit you best: Peking Union Medical College Hospital focuses on complex and rare conditions and second opinions.",
+        beijing: "**Beijing** may suit you best: Peking Union Medical College Hospital focuses on complex and rare conditions and second opinions. **Chengdu** is another option: West China Hospital is in the top tier of China’s Fudan hospital rankings.",
         shanghai: "**Shanghai** may suit you best: the Shanghai Proton and Heavy Ion Center and Ruijin Hospital (CAR-T) are both there.",
+        south: "**Shenzhen** or **Guangzhou** may suit you. The University of Hong Kong–Shenzhen Hospital works with package prices, booked appointments and care by a team of doctors. In Guangzhou, The First Affiliated Hospital of Sun Yat-sen University is in Guangdong’s pilot for international patients.",
         jinan: "**Jinan** may suit you best: the same top-grade hospital level, generally at lower cost and with fewer crowds.",
         unsure: "That’s exactly what the [free assessment](#contact) is for. Tell us a little, and we’ll suggest a city — with our reasons."
       },
       note: "Only a starting point. The hospital’s doctors decide whether they can help you."
     },
+    // The city tiles are tabs: choosing one shows that city’s hospitals below. The client’s order, as in the form.
+    citiesLabel: "Cities and their hospitals",
+    citiesHint: "Choose a city to see its hospitals.",
     cities: [
       { id: "beijing", name: "Beijing", focus: "Complex and rare conditions, unclear diagnoses, second opinions.", hospitals: "Peking Union Medical College Hospital" },
       { id: "shanghai", name: "Shanghai", focus: "Advanced cancer treatment — proton and carbon-ion therapy, CAR-T — and large general hospitals.", hospitals: "Shanghai Proton and Heavy Ion Center · Ruijin Hospital" },
-      { id: "jinan", name: "Jinan", focus: "Value: the same top-grade (Grade 3A) hospital level, generally lower costs and fewer crowds than Beijing or Shanghai. Best for a clear diagnosis and a careful budget.", hospitals: "Qilu Hospital of Shandong University" }
+      { id: "guangzhou", name: "Guangzhou", focus: "Large general and specialist hospitals, and Guangdong’s pilot for international patients.", hospitals: "The First Affiliated Hospital, Sun Yat-sen University" },
+      { id: "shenzhen", name: "Shenzhen", focus: "Next to Hong Kong, with a hospital run on the University of Hong Kong’s model.", hospitals: "The University of Hong Kong–Shenzhen Hospital" },
+      { id: "chengdu", name: "Chengdu", focus: "A very large general hospital, and specialist hospitals for dental care and for women and children.", hospitals: "West China Hospital, Sichuan University" },
+      { id: "jinan", name: "Jinan", focus: "Value: the same top grade of hospital (Grade 3A), generally at lower cost and with fewer crowds than Beijing or Shanghai.", hospitals: "Qilu Hospital of Shandong University" }
     ],
+    // What the designations on the cards mean: plain descriptions of national designations, not claims about a hospital
+    terms: {
+      title: "What the designations on these cards mean",
+      list: [
+        { term: "Grade 3A", text: "The top grade in China’s national hospital grading system." },
+        { term: "National Key Clinical Specialty", text: "A hospital department selected by China’s national health authorities, after assessment, for its clinical strength." },
+        { term: "National Key Discipline", text: "A field of medicine at a university, recognised by China’s Ministry of Education." },
+        { term: "National or regional medical centre", text: "A hospital chosen by China’s national health authorities to lead care in a field — for the whole country, or for a region." }
+      ],
+      note: "These are official designations, not rankings. Where we mention a ranking, we name it and give its source."
+    },
     labels: {
       known: "Background",
       international: "International patients",
@@ -361,12 +386,19 @@ window.MB_CONTENT["en-GB"] = {
       process: "How assessment works",
       honest: "Worth knowing",
       alsoInCity: "Also in this city",
+      alsoNote: "If one of these suits you better, tell us — we’ll tell you what we can arrange.",
       source: "Official source"
     },
+    // strengths: shown on the card, first. alsoInCity: other hospitals in the same city, each with a source.
     list: [
       {
         id: "pumch", city: "beijing", cityName: "Beijing", status: "contact",
         name: "Peking Union Medical College Hospital (PUMCH)", localName: "北京协和医院",
+        strengths: [
+          "Hard-to-diagnose and rare diseases, endocrinology, rheumatology and immunology, complex surgery, and multidisciplinary cancer consultations.",
+          "29 National Key Clinical Specialties.[^pumch]",
+          "Named by China’s National Health Commission as one of the national centres guiding the diagnosis and treatment of complex and severe conditions.[^pumch]"
+        ],
         known: [
           "Founded in 1921 with support from the Rockefeller Foundation.",
           "Ranked first overall in China’s Fudan University hospital rankings for more than 14 consecutive years, with more than 20 specialties in the national top ten.[^fudan]"
@@ -374,7 +406,6 @@ window.MB_CONTENT["en-GB"] = {
         bestFor: "Patients without a clear diagnosis, those wanting a second opinion, and people with complex conditions.",
         international: "International Medical Services at the Dongdan campus: separate registration and consultation rooms, and reports in English. Direct billing with international insurers including Cigna, Bupa, MSH, Allianz and Aetna — which doesn’t mean your policy covers your treatment.",
         languages: "English-speaking coordinators in the international department.",
-        strengths: "Hard-to-diagnose and rare diseases, endocrinology, rheumatology and immunology, complex surgery, and multidisciplinary cancer consultations.",
         process: "Your records are reviewed first. Surgery is only decided after you have been seen in person.",
         honest: [
           "International department fees are roughly 1.5–2 times the standard outpatient fee.",
@@ -385,13 +416,15 @@ window.MB_CONTENT["en-GB"] = {
       {
         id: "sphic", city: "shanghai", cityName: "Shanghai", status: "contact",
         name: "Shanghai Proton and Heavy Ion Center (SPHIC)", localName: "上海市质子重离子医院",
+        strengths: [
+          "More than 50 types of tumour, with a main focus on nasopharyngeal cancer, brain and skull-base tumours, and lung, prostate, breast, pancreatic and liver cancers."
+        ],
         known: [
           "Opened in May 2015 — China’s first hospital to offer both proton and carbon-ion (heavy ion) therapy. Affiliated with Fudan University Shanghai Cancer Center.",
           "By May 2026 it had treated more than 9,300 patients — 1,267 in 2025 alone — including more than 100 from abroad: the US, UK, France, South Korea, Singapore and Romania among them, as well as Hong Kong, Macao and Taiwan.[^sphic]"
         ],
         bestFor: "Patients with certain solid tumours who want to know whether proton or carbon-ion therapy is an option.",
         languages: "Staff can help in several languages, including English, German and Japanese.",
-        strengths: "More than 50 types of tumour, with a main focus on nasopharyngeal cancer, brain and skull-base tumours, and lung, prostate, breast, pancreatic and liver cancers.",
         fees: "Published fixed fee: {{money:278000:CNY}} per course. Average total bill: about {{money:330000:CNY}}. Unchanged since 2015.[^sphicfee] Indicative guide only; final fee subject to hospital written quote.",
         process: "A remote eligibility review of your records and scans comes first. You only travel if the centre agrees to see you.",
         honest: [
@@ -403,13 +436,15 @@ window.MB_CONTENT["en-GB"] = {
       {
         id: "ruijin", city: "shanghai", cityName: "Shanghai", status: "contact",
         name: "Ruijin Hospital", localName: "上海交通大学医学院附属瑞金医院",
-        known: [
-          "Founded in 1907. A Grade 3A hospital ranked among China’s top five.[^fudan] Accredited by JCI and by DNV (DIAS, 2025).[^ruijin]",
+        strengths: [
+          "CAR-T cell therapy for relapsed or refractory B-cell lymphoma, multiple myeloma and acute lymphoblastic leukaemia.",
           "Its haematology department is among the most highly ranked in China, and its endocrinology and metabolism departments are also highly ranked nationally."
+        ],
+        known: [
+          "Founded in 1907. A Grade 3A hospital ranked among China’s top five.[^fudan] Accredited by JCI and by DNV (DIAS, 2025).[^ruijin]"
         ],
         bestFor: "Patients with relapsed or hard-to-treat blood cancers asking about CAR-T, and people needing a large general hospital in Shanghai.",
         international: "International Medical Services, Monday to Saturday, 8:00–17:00. Direct billing with more than 20 Chinese and international insurers — which doesn’t guarantee that your policy covers your treatment.[^ruijin]",
-        strengths: "CAR-T cell therapy for relapsed or refractory B-cell lymphoma, multiple myeloma and acute lymphoblastic leukaemia.",
         fees: "Approved CAR-T products in China cost about {{money:1000000-1300000:CNY}}; comparable products in the US cost US$400,000–500,000 or more. Hospital stay, tests and other care are extra. Indicative guide only; final fee subject to hospital written quote.",
         process: "Eligibility is assessed remotely first, and you only travel if the team agrees to see you. In Shanghai, expect about 4–6 weeks from cell collection to monitoring.",
         honest: [
@@ -418,8 +453,101 @@ window.MB_CONTENT["en-GB"] = {
         source: { label: "www.rjh.com.cn", url: "https://www.rjh.com.cn/" }
       },
       {
+        id: "fahsysu", city: "guangzhou", cityName: "Guangzhou", status: "contact",
+        name: "The First Affiliated Hospital, Sun Yat-sen University", localName: "中山大学附属第一医院",
+        strengths: [
+          "30 National Key Clinical Specialties and 5 National Key Disciplines, under one roof.[^fahsysu]",
+          "One of the first eight hospitals selected, with national guidance, to develop into a national medical centre.[^fahsysu]",
+          "One of the first 25 hospitals in Guangdong’s international medical services pilot (2026–2027).[^gdpilot]"
+        ],
+        known: [
+          "Founded in 1910. A Grade 3A general hospital.[^fahsysu]",
+          "In the top tier (A++++) of China’s Fudan University hospital rankings published in November 2024. The tier holds 20 hospitals, which are not ranked against each other.[^fudan2023]"
+        ],
+        bestFor: "Patients who want a large general hospital in southern China, including those paying for themselves or with international health insurance.",
+        international: "In March 2026 it was named one of the first 25 hospitals in Guangdong’s international medical services pilot (2026–2027). The pilot serves people from outside mainland China — foreign nationals among them — who pay for themselves or have international commercial health insurance.[^gdpilot]",
+        honest: [
+          "The international pilot is new (2026–2027). Before you travel, we confirm in writing what it means for your case: booking, payment and language support."
+        ],
+        alsoInCity: [
+          {
+            name: "Sun Yat-sen University Cancer Center", localName: "中山大学肿瘤防治中心", focus: "Cancer",
+            text: "Founded in 1964. Its National Key Clinical Specialties include oncology, thoracic surgery, radiation therapy and general surgery, and it has a department dedicated to nasopharyngeal cancer.[^sysucc]"
+          },
+          {
+            name: "Zhongshan Ophthalmic Center, Sun Yat-sen University", localName: "中山大学中山眼科中心", focus: "Eyes",
+            text: "A specialist eye hospital administered by China’s National Health Commission. Its ophthalmology is a National Key Discipline, and it hosts a national key laboratory for eye diseases.[^zoc]"
+          },
+          {
+            name: "Guangdong Provincial People’s Hospital", localName: "广东省人民医院", focus: "Heart, brain and chest",
+            text: "Founded in 1946; home to the Guangdong Cardiovascular Institute. Selected in 2019 to build a national regional medical centre for cardiovascular disease; 18 National Key Clinical Specialties.[^gdph]"
+          }
+        ],
+        source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
+      },
+      {
+        id: "hkuszh", city: "shenzhen", cityName: "Shenzhen", status: "contact",
+        name: "The University of Hong Kong–Shenzhen Hospital", localName: "香港大学深圳医院",
+        strengths: [
+          "Four centres of excellence: cardiovascular medicine, cancer, orthopaedics, and reproductive medicine and prenatal diagnosis.[^hkuszh]",
+          "A nationally accredited chest pain centre and a national advanced stroke centre.[^hkuszh]",
+          "Ways of working brought from Hong Kong: package prices for general practice, hospital stays and some conditions; appointments for every visit; and care by a team of doctors.[^hkuszh]"
+        ],
+        known: [
+          "Opened in July 2012. A public hospital fully funded by the Shenzhen government and run on the University of Hong Kong’s management model; 2,000 beds.[^hkuszh]",
+          "Accredited hospital-wide by the Australian Council on Healthcare Standards (ACHS) in September 2015, and a national Grade 3A general hospital since November 2017.[^hkuszh]"
+        ],
+        bestFor: "Patients who want care organised the Hong Kong way — package prices, booked appointments and a team of doctors — in a city next to Hong Kong.",
+        international: "An International Medical Center offering medical care and health checks to international standards, according to the Shenzhen government and the University of Hong Kong.[^hkuszh]",
+        honest: [
+          "It isn’t among the 100 hospitals in China’s Fudan rankings published in November 2024.[^fudan2023] For a rare or very complex condition, we may suggest a hospital in another city."
+        ],
+        alsoInCity: [
+          {
+            name: "Shenzhen People’s Hospital", localName: "深圳市人民医院", focus: "General hospital",
+            text: "Founded in 1946. Its four National Key Clinical Specialties are respiratory and critical care medicine, general surgery, intensive care medicine and geriatric medicine.[^szph] The only Shenzhen hospital among the 100 in the Fudan rankings published in November 2024.[^fudan2023]"
+          },
+          {
+            name: "Peking University Shenzhen Hospital", localName: "北京大学深圳医院", focus: "General hospital",
+            text: "Opened in 1999; a Grade 3A general hospital. Its orthopaedics department is a National Key Clinical Specialty, and it is building a national advanced centre for cognitive disorders.[^pkush]"
+          }
+        ],
+        source: { label: "Shenzhen Municipal Government — hospital profile (Chinese)", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
+      },
+      {
+        id: "wch", city: "chengdu", cityName: "Chengdu", status: "contact",
+        name: "West China Hospital, Sichuan University", localName: "四川大学华西医院",
+        strengths: [
+          "43 National Key Clinical Specialties.[^wch]",
+          "Areas the hospital lists include lung cancer surgery, cardiac intervention, minimally invasive gastrointestinal surgery, and severe pancreatitis treated with combined Chinese and Western medicine.[^wch]"
+        ],
+        known: [
+          "Founded in 1892. 4,900 beds; in 2025, 7.64 million outpatient and emergency visits and 220,000 operations.[^wch]",
+          "Second overall in China’s Fudan University hospital rankings published in November 2023.[^fudan2022] The next edition, published in November 2024, switched to tiers and placed it among the 20 hospitals in the top tier (A++++).[^fudan2023]"
+        ],
+        bestFor: "Patients with complex or serious conditions who want a very large general hospital.",
+        international: "An International Medical Center inside the hospital (also called the International Hospital of Sichuan Province): a daily outpatient clinic for most health problems and check-ups, whose nurses book specialist consultations when needed. The hospital has English web pages for booking and finding a doctor.[^wch]",
+        honest: [
+          "Expect a very busy hospital and some queues. We book ahead, and an interpreter is with you at every appointment."
+        ],
+        alsoInCity: [
+          {
+            name: "West China Hospital of Stomatology, Sichuan University", localName: "四川大学华西口腔医院", focus: "Dental and oral care",
+            text: "Its origins go back to a dental clinic opened in Chengdu in 1907. A national medical centre for stomatology (dentistry and oral medicine) and a national clinical research centre for oral diseases, with 8 National Key Clinical Specialties.[^hxkq]"
+          },
+          {
+            name: "West China Second University Hospital, Sichuan University", localName: "四川大学华西第二医院", focus: "Women and children",
+            text: "Its origins go back to a women’s hospital founded in 1896. A national regional medical centre for children; obstetrics and gynaecology and paediatrics are both National Key Disciplines.[^wch2]"
+          }
+        ],
+        source: { label: "wchscu.cn (English)", url: "https://wchscu.cn/about_us.html" }
+      },
+      {
         id: "qilu", city: "jinan", cityName: "Jinan", status: "contact",
         name: "Qilu Hospital of Shandong University", localName: "山东大学齐鲁医院",
+        strengths: [
+          "Haematology, emergency medicine, rehabilitation medicine, obstetrics and gynaecology, neurosurgery, cardiology and gastroenterology."
+        ],
         known: [
           "Founded in 1890; administered by China’s National Health Commission.",
           "More than 5,000 beds. Each year: over 4 million outpatient visits, more than 200,000 inpatient stays and over 120,000 operations.[^qilu] In the top 20 of China’s Fudan hospital rankings.[^fudan]"
@@ -427,56 +555,15 @@ window.MB_CONTENT["en-GB"] = {
         bestFor: "Patients with a clear diagnosis who want top-grade care at a lower cost, away from the biggest crowds.",
         international: "International Medical Department, opened in November 2019: more than 20 specialties, multidisciplinary consultations, premium health checks, VIP wards and medical records in English.",
         languages: "English is mainly available through the international department and VIP services. In the hospital’s regular departments you’ll need an interpreter — which is exactly what we provide.",
-        strengths: "Haematology, emergency medicine, rehabilitation medicine, obstetrics and gynaecology, neurosurgery, cardiology and gastroenterology.",
-        alsoInCity: "Shandong Provincial Hospital (strong in cardiovascular medicine, neurology and geriatrics; limited English) and the Second Hospital of Shandong University.",
+        alsoInCity: [
+          {
+            name: "Shandong Provincial Hospital", localName: "山东省立医院", focus: "General hospital",
+            text: "Its origins go back to 1897. Among its 20 National Key Clinical Specialties are cardiology, cardiovascular surgery, neurosurgery, gynaecology, obstetrics and endocrinology.[^sph]"
+          }
+        ],
         source: { label: "www.qiluhospital.com", url: "https://www.qiluhospital.com/" }
       }
-    ],
-    // Planned cities (client decision, December 2026): Guangzhou, Shenzhen and Chengdu are in the form, but we don’t
-    // coordinate care there yet. One major hospital per city, from public information only: every fact needs a source
-    // in data.js, no “world-class” or “best”. The “Planned city” label carries the status (client decision, 3 December
-    // 2026: no “we can’t help yet” notes on the cards), so nothing here may suggest we can already arrange care there.
-    planned: {
-      title: "Cities we plan to cover: Guangzhou, Shenzhen and Chengdu",
-      intro: "These are the next cities we plan to cover. Here is one major hospital in each, with the sources we used. If one of these cities interests you, choose it in the [enquiry form](#contact) and we’ll reply with the options open to you.",
-      list: [
-        {
-          id: "fahsysu", city: "guangzhou", cityName: "Guangzhou", status: "planned",
-          name: "The First Affiliated Hospital, Sun Yat-sen University", localName: "中山大学附属第一医院",
-          known: [
-            "Founded in 1910. A Grade 3A general hospital.[^fahsysu]",
-            "In the top tier (A++++) of China’s Fudan University hospital rankings published in November 2024. The tier holds 20 hospitals, which are not ranked against each other.[^fudan2023]"
-          ],
-          international: "In March 2026 it was named one of the first 25 hospitals in Guangdong’s international medical services pilot (2026–2027). The pilot serves people from outside mainland China — foreign nationals among them — who pay for themselves or have international commercial health insurance.[^gdpilot]",
-          alsoInCity: "Guangdong Provincial People’s Hospital, Sun Yat-sen University Cancer Center and Zhongshan Ophthalmic Center (eyes).",
-          source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
-        },
-        {
-          id: "hkuszh", city: "shenzhen", cityName: "Shenzhen", status: "planned",
-          name: "The University of Hong Kong–Shenzhen Hospital", localName: "香港大学深圳医院",
-          known: [
-            "Opened in July 2012. A public hospital fully funded by the Shenzhen government and run on the University of Hong Kong’s management model; 2,000 beds.[^hkuszh]",
-            "Accredited hospital-wide by the Australian Council on Healthcare Standards (ACHS) in September 2015, and a national Grade 3A general hospital since November 2017.[^hkuszh]"
-          ],
-          international: "An International Medical Center offering medical care and health checks to international standards, according to the Shenzhen government and the University of Hong Kong.[^hkuszh]",
-          strengths: "Ways of working brought from Hong Kong: package prices for general practice, hospital stays and some conditions; appointments for every visit; and care by a team of doctors.[^hkuszh]",
-          alsoInCity: "Shenzhen People’s Hospital — the only Shenzhen hospital among the 100 in the Fudan rankings published in November 2024[^fudan2023] — and Peking University Shenzhen Hospital.",
-          source: { label: "Shenzhen Municipal Government — hospital profile (Chinese)", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
-        },
-        {
-          id: "wch", city: "chengdu", cityName: "Chengdu", status: "planned",
-          name: "West China Hospital, Sichuan University", localName: "四川大学华西医院",
-          known: [
-            "Founded in 1892. 4,900 beds; in 2025, 7.64 million outpatient and emergency visits and 220,000 operations.[^wch]",
-            "Second overall in China’s Fudan University hospital rankings published in November 2023.[^fudan2022] The next edition, published in November 2024, switched to tiers and placed it among the 20 hospitals in the top tier (A++++).[^fudan2023]"
-          ],
-          international: "An International Medical Center inside the hospital (also called the International Hospital of Sichuan Province): a daily outpatient clinic for most health problems and check-ups, whose nurses book specialist consultations when needed. The hospital has English web pages for booking and finding a doctor.[^wch]",
-          strengths: "Areas the hospital lists include lung cancer surgery, cardiac intervention, minimally invasive gastrointestinal surgery, and severe pancreatitis treated with combined Chinese and Western medicine.[^wch]",
-          alsoInCity: "Sichuan Provincial People’s Hospital.",
-          source: { label: "wchscu.cn (English)", url: "https://wchscu.cn/about_us.html" }
-        }
-      ]
-    }
+    ]
   },
 
   treatments: {
@@ -489,43 +576,43 @@ window.MB_CONTENT["en-GB"] = {
         icon: "smile", title: "Dental: implants and full-mouth treatment",
         suits: "People quoted high private prices at home, or who need several implants.",
         stay: "About 5 days for the first visit, then a second trip 3–6 months later to fit the final crowns.",
-        where: "Top-grade hospitals in all three cities — we suggest options after your assessment."
+        where: "Top-grade hospitals in all six cities — we suggest options after your assessment. In Chengdu, West China Hospital of Stomatology is a national medical centre for dentistry and oral medicine.[^hxkq]"
       },
       {
         icon: "activity", title: "Orthopaedics: hip and knee replacement",
         suits: "People in pain now and facing a long wait at home.",
         stay: "About 14 days for a knee replacement, until your surgeon confirms you’re fit to fly.",
-        where: "Top-grade hospitals in Beijing, Shanghai or Jinan — we suggest options after your assessment."
+        where: "Top-grade hospitals in all six cities — we suggest options after your assessment. In Shenzhen, orthopaedics is one of The University of Hong Kong–Shenzhen Hospital’s four centres of excellence.[^hkuszh]"
       },
       {
         icon: "eye", title: "Eyes: cataract and vision correction",
         suits: "People facing a long wait or high private costs for cataract surgery, and adults considering vision correction.",
         stay: "Often a short stay. Your surgeon advises when it’s safe to fly, and your plan sets out the days.",
-        where: "Top-grade hospitals in all three cities — we suggest options after your assessment."
+        where: "Top-grade hospitals in all six cities — we suggest options after your assessment. In Guangzhou, Zhongshan Ophthalmic Center is a specialist eye hospital.[^zoc]"
       },
       {
         icon: "target", title: "Cancer care: proton therapy, CAR-T and second opinions",
         suits: "People looking for a second opinion or another option — including those told at home that nothing more can be done. A review can’t promise there is one, but it can give you an answer.",
         stay: "Second-opinion visit 5–7 days. CAR-T about 4–6 weeks in Shanghai. A course of proton therapy usually runs over several weeks; the hospital confirms the schedule.",
-        where: "Shanghai: Shanghai Proton and Heavy Ion Center; Ruijin Hospital (CAR-T). Beijing: Peking Union Medical College Hospital (multidisciplinary review)."
+        where: "Shanghai: Shanghai Proton and Heavy Ion Center; Ruijin Hospital (CAR-T). Beijing: Peking Union Medical College Hospital (multidisciplinary review). Guangzhou: Sun Yat-sen University Cancer Center, a specialist cancer hospital.[^sysucc]"
       },
       {
         icon: "heart", title: "Heart and circulation",
         suits: "People who need a heart condition investigated or treated and don’t want to wait.",
         stay: "Depends on the tests or procedure — set out in your plan.",
-        where: "Jinan: Qilu Hospital (cardiology); Shandong Provincial Hospital (cardiovascular medicine)."
+        where: "Guangzhou: Guangdong Provincial People’s Hospital (selected in 2019 to build a national regional medical centre for cardiovascular disease).[^gdph] Shenzhen: The University of Hong Kong–Shenzhen Hospital (cardiovascular centre of excellence).[^hkuszh] Jinan: Qilu Hospital (cardiology); Shandong Provincial Hospital (cardiology and cardiovascular surgery).[^sph]"
       },
       {
         icon: "clipboard", title: "Full health check",
         suits: "People who want a thorough check-up, with the results explained in English within days.",
         stay: "3–5 days.",
-        where: "Jinan: Qilu Hospital (premium health checks in its international department). Other cities on request."
+        where: "Jinan: Qilu Hospital (premium health checks in its international department). Shenzhen and Chengdu: the international medical centres at The University of Hong Kong–Shenzhen Hospital and West China Hospital.[^hkuszh][^wch] Other cities on request."
       },
       {
         icon: "leaf", title: "Traditional Chinese medicine and rehabilitation",
         suits: "People with long-term pain, recovering after cancer treatment, or rehabilitating after surgery — alongside conventional care, not instead of it.",
         stay: "Depends on the programme — set out in your plan.",
-        where: "Jinan: Qilu Hospital (rehabilitation medicine). Traditional Chinese medicine departments and hospitals in all three cities on request."
+        where: "Jinan: Qilu Hospital (rehabilitation medicine). Traditional Chinese medicine departments and hospitals in all six cities on request."
       }
     ]
   },
@@ -713,7 +800,7 @@ window.MB_CONTENT["en-GB"] = {
     earnTitle: "How we work",
     earn: [
       { title: "How we earn our money", text: "From our service fee, which you see in writing before you commit. Medical fees go straight to the hospital." },
-      { title: "No hidden commissions", text: "We don’t take secret commissions from hospitals. If a hospital ever pays us anything connected with your care, we tell you in writing before you decide." },
+      { title: "No money from hospitals", text: "We’re paid only by you. We take no commission, referral fee or other payment from any hospital — so when we suggest a hospital, it’s because it suits you, not because it pays us." },
       { title: "No ‘fast-track’ or ‘connection’ fees", text: "We can’t buy you a place in a queue, and we never charge for one." },
       { title: "No commission for our staff", text: "Our coordinators and interpreters earn nothing from extras you buy, so nobody has a reason to push them." }
     ],
@@ -1174,12 +1261,11 @@ window.MB_CONTENT["en-GB"] = {
             "I’m not sure yet"
           ]
         },
-        // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026).
-        // Guangzhou, Shenzhen and Chengdu are planned cities (hospitals.planned): we don’t coordinate care there yet.
-        // Choosing a city is a wish — never imply we already work there.
+        // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026;
+        // Guangzhou, Shenzhen and Chengdu opened 3 December 2026). Choosing a city is a wish, not a booking.
         destination: {
           label: "Preferred city in China",
-          hint: "Only if you already have a city in mind. Guangzhou, Shenzhen and Chengdu are the next cities we plan to cover; for Beijing, Shanghai and Jinan, we’ll tell you which hospitals we can help you contact.",
+          hint: "Only if you already have a city in mind. We’ll tell you which hospitals there we can help you contact.",
           placeholder: "Not sure yet",
           options: [
             { value: "beijing", label: "Beijing" },
@@ -1443,7 +1529,7 @@ window.MB_CONTENT["en-GB"] = {
       terms: [
         { title: "1. What we do", text: "The coordination services in your chosen package, for the period and hours stated, to the service standards in the schedule. [Service hours and standards TO BE FILLED]" },
         { title: "2. What we don’t do", text: "We don’t diagnose, treat or give medical advice, and we are not an emergency service. Hospitals and doctors make all medical decisions, together with you." },
-        { title: "3. Fees", text: "Our service fee is fixed in this contract and paid to us. Medical fees are paid directly to the hospital. If a hospital ever pays us anything connected with your care, we disclose it to you in writing before you decide." },
+        { title: "3. Fees", text: "Our service fee is fixed in this contract and paid to us. Medical fees are paid directly to the hospital. We take no commission, referral fee or other payment from any hospital." },
         { title: "4. Your budget", text: "You receive a written budget with expected and worst-case costs. Nothing is added without your written agreement, and any change comes with a revised budget first." },
         { title: "5. Your rights", text: "You may choose your hospital and doctor, refuse any treatment, ask for a second opinion, change your coordinator or interpreter, refuse extra services, and pause or cancel our service at any time. Paying our fee, travelling or booking a hotel never limits these rights." },
         { title: "6. Stopping, and refunds", text: "Refunds of our service fee depend on the stage reached: [refund schedule TO BE FILLED]. If we decline to continue for safety reasons, we refund our fees for services not yet provided. Payments to the hospital follow the hospital’s own refund rules; we help with the paperwork." },
@@ -1512,7 +1598,7 @@ window.MB_CONTENT["en-GB"] = {
           "Medical fees are paid directly to the hospital — never through us.",
           "Our service fee is agreed in writing, in advance.",
           "A written budget shows expected and worst-case costs, line by line. Nothing is added without the patient’s written agreement.",
-          "No hidden commissions: anything a hospital pays us in connection with a patient’s care is disclosed in writing.",
+          "No money from hospitals: we take no commission, referral fee or other payment from any hospital.",
           "We don’t arrange loans or finance.",
           "All prices are indicative until the hospital’s written quote."
         ]

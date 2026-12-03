@@ -237,7 +237,7 @@ for (const h of claimHits) (h.level === "error" ? err : warn)("用语：" + h.ms
 // 5b. 其他语言版本：结构必须与英文版一致，中文另有一套用语红线
 // ---------------------------------------------------------------------------
 // (lang here is an option’s own language, e.g. Deutsch → "de"; the file’s top-level lang is handled by LANG_KEYS first)
-const SAME_KEYS = /(^|\.)(id|icon|href|tone|cat|style|kind|key|value|url|photoSrc|config|status|city|localName|lang)$/;
+const SAME_KEYS = /(^|\.)(id|icon|href|tone|cat|style|kind|key|value|url|photoSrc|config|status|city|localName|lang|match)$/;
 const LANG_KEYS = /^(lang|dir|numberLocale)$/;
 const bagOf = (re, t, f = (m) => m[0]) => [...t.matchAll(re)].map(f).sort().join(" ");
 const tokBag = (t) => bagOf(/\{\{\s*(\w+)(?::([^:{}]*))?(?::[^{}]*)?\s*\}\}/g, t, (m) => (m[1] === "ready" || m[1] === "money" ? m[1] + ":" + (m[2] || "") : m[1]));
@@ -303,7 +303,8 @@ const OPTIONAL = new Set(["contact.videoCallBookingUrl", "contact.whatsappDispla
 if (blank((CONFIG.heroPhoto || {}).src)) for (const k of ["heroPhoto.src", "heroPhoto.source", "heroPhoto.licence"]) OPTIONAL.add(k);
 const SKIP_TOP = new Set(["services", "languages", "analytics"]);
 // 这些值在每种语言里都一样（名称、号码、地址、网址、价格），不需要分语言写
-const LANG_NEUTRAL = /^(brandName|siteUrl|sourcesLastReviewed|contact\.|legal\.|packages\.|company\.(legalName|registrationNumber|registeredAddress)$)/;
+// heroPhoto: file names, and the source and licence notes, which are a record only and never shown on the page
+const LANG_NEUTRAL = /^(brandName|siteUrl|sourcesLastReviewed|heroPhoto\.|contact\.|legal\.|packages\.|company\.(legalName|registrationNumber|registeredAddress)$)/;
 const langCodes = languages.map((l) => l.code);
 const emptyConfig = [];
 const langMaps = [];          // 已按语言分写的设置
@@ -374,10 +375,59 @@ if (!blank(HP.src)) {
   for (const f of files) if (!fs.existsSync(path.join(WEB, f))) err("config.js 的 heroPhoto 指向不存在的文件 website/" + f);
   for (const [code, C] of Object.entries(ALL)) {
     if (blank(get(C, "hero.photoLabel"))) err("[" + code + "] 首屏用了照片，但 hero.photoLabel 是空的——示意照片必须标注（英文版写 “Illustrative photo”，中文版写“示意图”）");
+    else if (/\bAI\b/i.test(String((CONFIG.heroPhoto || {}).source || "")) && !/\bAI\b/.test(get(C, "hero.photoLabel"))) err("[" + code + "] heroPhoto.source 写明照片是 AI 生成的，但 hero.photoLabel 没有说明——英文版写 “Illustrative image (AI-generated)”，中文版写“示意图（AI 生成）”");
   }
 }
 for (const [code, C] of Object.entries(ALL)) {
   if (C && C.hero && "photoSrc" in C.hero) warn("[" + code + "] hero.photoSrc 已不再使用——首屏照片现在在 config.js 的 heroPhoto 里设置");
+}
+
+// 医院（README 第 7 节，2026-12-03 第五轮）：六座城市是选项卡，每座城市至少一张医院卡片；可协助联系的医院必须写优势；
+// “同城其他医院”（alsoInCity）没有自己的来源链接，每条都要带来源注释 [^…]；选择题每个答案都要有结果文字，match 只写城市 id；
+// 按委托方要求（2026-12-03），这一节不再出现“以上信息只来自公开资料”“目前还不能协助联系”之类的说明
+const HOSP = main.hospitals || {};
+const cityIds = (HOSP.cities || []).map((c) => c.id);
+const hospIds = new Set();
+for (const id of cityIds) if (cityIds.indexOf(id) !== cityIds.lastIndexOf(id)) { err("hospitals.cities 里城市 id “" + id + "” 重复"); break; }
+for (const id of cityIds) if (!(HOSP.list || []).some((h) => h.city === id)) err("hospitals.cities 里的城市 “" + id + "” 没有医院卡片（hospitals.list 里没有 city: \"" + id + "\"）——这个选项卡点开是空的");
+(HOSP.list || []).forEach((h, i) => {
+  const at = "hospitals.list[" + (h.id || i) + "]";
+  if (blank(h.id)) err(at + " 缺少 id（页面锚点 #hospital-… 用它）");
+  else if (hospIds.has(h.id)) err(at + " 的 id 重复");
+  else hospIds.add(h.id);
+  if (!cityIds.includes(h.city)) err(at + " 的 city “" + h.city + "” 不在 hospitals.cities 里——这张卡片不会出现在任何选项卡下");
+  if (!(HOSP.statuses || {})[h.status]) err(at + " 的 status “" + h.status + "” 不在 hospitals.statuses 里");
+  if (h.status === "partner") warn(at + " 标为“正式合作（书面协议）”——只有签了书面协议才能这样标，请在 VERIFICATION_CHECKLIST 登记协议日期");
+  if ((h.status === "contact" || h.status === "partner") && ![].concat(h.strengths || []).some((x) => !blank(x))) err(at + " 是可协助联系的医院，但没有写优势（strengths）");
+  if (!h.source || blank(h.source.label) || !/^https?:\/\//.test(String(h.source.url || ""))) err(at + " 缺少官方来源（source.label 和以 http 开头的 source.url）——卡片上的事实要能让患者自己核对");
+  (h.alsoInCity || []).forEach((a, j) => {
+    if (!FOOT_RE.test(String(a.text || ""))) err(at + ".alsoInCity[" + j + "]（" + (a.name || "") + "）的 text 没有来源注释 [^…]——同城其他医院没有自己的来源链接，每条优势都要注明出处");
+    FOOT_RE.lastIndex = 0;
+  });
+});
+for (const o of (HOSP.chooser || {}).options || []) {
+  for (const id of String(o.match || "").split(/\s+/).filter(Boolean)) if (!cityIds.includes(id)) err("hospitals.chooser.options[" + o.value + "] 的 match 里有 “" + id + "”，不是 hospitals.cities 里的城市 id");
+}
+const HOSP_QUIET = { en: /public information|only public (?:sources|information)|can[’']?t (?:yet )?help you|cannot (?:yet )?help you|not yet able|next cities we plan/i,
+  zh: /公开资料|(?:还|暂|暂时|目前|尚)(?:不能|无法)协助|下一步计划覆盖|拟覆盖/ };
+for (const [code, C] of Object.entries(ALL)) {
+  const H = (C && C.hospitals) || {};
+  const tag = code === MAIN ? "" : "[" + code + "] ";
+  for (const o of (H.chooser || {}).options || []) if (blank(((H.chooser || {}).results || {})[o.value])) err(tag + "hospitals.chooser.results 里没有选项 “" + o.value + "” 的结果文字——选了这一项，页面上什么也不显示");
+  (H.list || []).forEach((h, i) => {
+    const at = tag + "hospitals.list[" + (h.id || i) + "]";
+    [].concat(h.strengths || []).forEach((x, j) => { if (blank(x)) err(at + ".strengths[" + j + "] 是空的"); });
+    (h.alsoInCity || []).forEach((a, j) => {
+      const empty = ["name", "localName", "focus", "text"].filter((k) => blank(a[k]));
+      if (empty.length) err(at + ".alsoInCity[" + j + "] 未填：" + empty.join("、"));
+    });
+  });
+  const quiet = HOSP_QUIET[/^zh/.test(code) ? "zh" : "en"];
+  for (const { path: hp, text } of walk(H, "hospitals", [])) {
+    if (/^hospitals\.statuses\./.test(hp) || SAME_KEYS.test(hp)) continue;
+    const m = text.match(quiet);
+    if (m) err(tag + hp + "：“" + clip(text.slice(Math.max(0, m.index - 30), m.index + m[0].length + 30).replace(/\s+/g, " "), 90) + "” — 委托方要求（2026-12-03）医院一节不写“只来自公开资料”“还不能协助联系”“下一步计划覆盖”之类的说明");
+  }
 }
 
 // 表单红线（README 第 11 节）：只问非敏感问题；偏好只是“希望”、陪伴服务只是“需求”，都必须保留说明

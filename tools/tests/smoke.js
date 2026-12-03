@@ -106,25 +106,58 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("Escape closes the modal", !(await page.locator("#sample").isVisible()));
     check("focus returns to the opener", await opener.evaluate((el) => el === document.activeElement));
 
-    // hospitals: the four we can help you reach, then the planned cities, each card marked as planned
+    // hospitals (client decision, 3 Dec 2026: Guangzhou, Shenzhen and Chengdu opened). The city tiles are tabs, one panel
+    // per city; every card shows its strengths first; each hospital under “Also in this city” carries a source note
     const hosp = await page.evaluate(() => {
+      const tabs = Array.from(document.querySelectorAll('#hospitals .cities[role="tablist"] > [role="tab"]'));
+      const panels = Array.from(document.querySelectorAll("#hospitals .city-panel[role=tabpanel]"));
       const cards = Array.from(document.querySelectorAll("#hospitals .hcard"));
-      const planned = cards.filter((c) => c.closest("#planned-cities"));
+      const also = Array.from(document.querySelectorAll("#hospitals .also__item"));
       return {
-        reach: cards.filter((c) => !c.closest("#planned-cities")).map((c) => c.querySelector(".status").className),
-        cities: planned.map((c) => c.dataset.city).join("|"),
-        marked: planned.every((c) => c.querySelector(".status").classList.contains("status--planned")),
-        nested: planned.every((c) => c.querySelector(".hcard__name").tagName === "H4") && !!document.querySelector("#planned-cities > h3.subhead"),
-        status: planned.map((c) => c.querySelector(".status").textContent.trim()).join("|"),
-        // client decision (3 Dec 2026): no “we can’t help yet” notes and no [TO BE IMPLEMENTED] here — the label says it
-        quiet: !document.querySelector("#planned-cities .tbi, #planned-cities .honest")
+        tabs: tabs.map((t) => t.dataset.city).join("|"),
+        selected: tabs.filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.city).join("|"),
+        visible: panels.filter((x) => !x.hidden).map((x) => x.id).join("|"),
+        wired: tabs.every((t) => { const x = document.getElementById(t.getAttribute("aria-controls")); return x && x.getAttribute("aria-labelledby") === t.id; }),
+        perPanel: panels.map((x) => x.querySelectorAll(".hcard").length).join(","),
+        contact: cards.length === 7 && cards.every((c) => c.querySelector(".status").classList.contains("status--contact")),
+        strengthsFirst: cards.every((c) => { const f = c.querySelector(".hcard__main > :first-child"); return f && f.classList.contains("hcard__strengths") && f.querySelectorAll("li").length > 0; }),
+        also: also.length,
+        alsoSourced: also.every((li) => !!li.querySelector(".also__text sup.fn a[href^='#src-']")),
+        planned: !!document.querySelector("#planned-cities, #hospitals .status--planned"),
+        // client decision (December 2026): no “public information only” or “we can’t help yet” notes in this section
+        quiet: !/public information|can’t help you|not yet able|next cities we plan/i.test(document.getElementById("hospitals").textContent)
       };
     });
-    check("the four hospitals we can help you reach keep their status", hosp.reach.length === 4 && hosp.reach.every((c) => /status--contact/.test(c)), hosp.reach.join(", "));
-    check("planned cities: Guangzhou, Shenzhen, Chengdu, each marked as planned", hosp.cities === "guangzhou|shenzhen|chengdu" && hosp.marked, hosp.cities);
-    check("planned-city cards sit under their own heading", hosp.nested);
-    check("planned-city cards are labelled “Planned city”", hosp.status === "Planned city|Planned city|Planned city", hosp.status);
-    check("planned cities carry no “can’t help yet” notes", hosp.quiet);
+    check("six city tabs, in the client’s order", hosp.tabs === "beijing|shanghai|guangzhou|shenzhen|chengdu|jinan", hosp.tabs);
+    check("Beijing is selected first, and only its panel shows", hosp.selected === "beijing" && hosp.visible === "hosp-panel-beijing", hosp.selected + " / " + hosp.visible);
+    check("each city tab controls its own panel", hosp.wired);
+    check("seven hospitals: one per city, two in Shanghai", hosp.perPanel === "1,2,1,1,1,1", hosp.perPanel);
+    check("all seven are hospitals we can help you contact", hosp.contact);
+    check("every card shows its strengths first", hosp.strengthsFirst);
+    check("eight other hospitals under “Also in this city”, each with a source note", hosp.also === 8 && hosp.alsoSourced, String(hosp.also));
+    check("no planned cities left", !hosp.planned);
+    check("no “public information only” or “can’t help yet” notes", hosp.quiet);
+    await page.locator("#hosp-tab-guangzhou").click();
+    check("clicking Guangzhou shows its panel and hides Beijing’s", await page.locator("#hosp-panel-guangzhou").isVisible() &&
+      !(await page.locator("#hosp-panel-beijing").isVisible()) && await page.locator("#hosp-tab-guangzhou").getAttribute("aria-selected") === "true");
+    await page.locator("#hosp-tab-guangzhou").focus();
+    await page.keyboard.press("ArrowRight");
+    check("arrow key moves to Shenzhen", await page.locator("#hosp-tab-shenzhen").getAttribute("aria-selected") === "true" &&
+      await page.locator("#hosp-panel-shenzhen").isVisible());
+    await page.locator('#city-chooser input[value="beijing"]').check();
+    const pick = await page.evaluate(() => ({
+      sel: document.querySelector('#hospitals .cities [aria-selected="true"]').dataset.city,
+      match: Array.from(document.querySelectorAll("#hospitals .city.is-match")).map((t) => t.dataset.city).join("|"),
+      result: document.querySelector("[data-chooser-result]").textContent
+    }));
+    check("chooser: a second opinion points to Beijing and Chengdu, and opens Beijing", pick.sel === "beijing" && pick.match === "beijing|chengdu" &&
+      /Beijing/.test(pick.result) && /Chengdu/.test(pick.result), JSON.stringify(pick));
+    await page.locator('#city-chooser input[value="south"]').check();
+    const pick2 = await page.evaluate(() => ({
+      sel: document.querySelector('#hospitals .cities [aria-selected="true"]').dataset.city,
+      match: Array.from(document.querySelectorAll("#hospitals .city.is-match")).map((t) => t.dataset.city).join("|")
+    }));
+    check("chooser: southern China points to Shenzhen and Guangzhou, and opens Shenzhen", pick2.sel === "shenzhen" && pick2.match === "guangzhou|shenzhen", JSON.stringify(pick2));
     // “With you”: six moments right after “If you’re waiting”, each linking to a section on this page
     const wy = await page.evaluate(() => {
       const s = document.getElementById("with-you");
@@ -144,7 +177,7 @@ const flat = (s) => s.replace(/\n/g, " / ");
       const lb = l.getBoundingClientRect(), pb = pic.getBoundingClientRect(), cs = getComputedStyle(l);
       return { below: lb.top >= pb.bottom - 1, size: parseFloat(cs.fontSize), position: cs.position, text: l.textContent.trim() };
     });
-    check("photo label sits under the photo, at 16px or more", !!label && label.below && label.size >= 16 && label.position === "static" && label.text === "Illustrative photo", JSON.stringify(label));
+    check("photo label sits under the photo, at 16px or more", !!label && label.below && label.size >= 16 && label.position === "static" && label.text === "Illustrative image (AI-generated)", JSON.stringify(label));
 
     // form: what is asked, and what is required
     check("form is in three numbered groups", (await page.locator("#enquiry .enquiry__group-title").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim()).join(" | ") ===
@@ -239,11 +272,12 @@ const flat = (s) => s.replace(/\n/g, " / ");
     const { page, errors } = await openPage(desktop, "index.html?lang=zh-CN");
     check("中文: city options", (await optionTexts(page, "f-destination")).join("|") === "北京|上海|广州|深圳|成都|济南");
     check("中文: language names stay in their own language", (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский|中文");
-    check("中文: planned-city cards say 拟覆盖城市", (await page.locator("#planned-cities .status--planned").allInnerTexts()).join("|") ===
-      "拟覆盖城市|拟覆盖城市|拟覆盖城市");
+    check("中文: six city tabs", (await page.locator("#hospitals .city__name").allInnerTexts()).map((t) => t.trim()).join("|") === "北京|上海|广州|深圳|成都|济南");
+    check("中文: every card’s strengths are headed 优势", (await page.locator("#hospitals .hcard__strengths .hcard__label").allTextContents()).every((t) => t.trim() === "优势") &&
+      await page.locator("#hospitals .hcard__strengths").count() === 7);
     check("中文: ‘With you’ has its title and six moments", (await page.locator("#with-you-title").innerText()).trim() === "每一步，您都不是一个人" &&
       await page.locator("#with-you .moment").count() === 6);
-    check("中文: photo label reads 示意图", (await page.locator(".hero__photo-label").innerText()).trim() === "示意图");
+    check("中文: photo label reads 示意图（AI 生成）", (await page.locator(".hero__photo-label").innerText()).trim() === "示意图（AI 生成）");
     const ver = await page.locator(".verify").innerText();
     check("中文: the ‘verify first’ card is all in Chinese (apart from the [TO BE FILLED] markers)",
       /注册地/.test(ver) && /无需注册/.test(ver) && !/registered in|Available now|Our complaints procedure|Our staff standards/.test(ver), ver.slice(0, 120));
