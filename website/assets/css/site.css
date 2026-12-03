@@ -545,6 +545,8 @@ main:focus { outline: none; }
 .is-match { border-color: var(--teal-700) !important; box-shadow: 0 0 0 3px var(--teal-100); }
 .hospitals { display: grid; gap: 24px; }
 @media (min-width: 900px) { .hospitals { grid-template-columns: 1fr 1fr; } }
+/* the three planned cities side by side on wide screens, rather than two and one */
+@media (min-width: 1200px) { .planned .hospitals { grid-template-columns: repeat(3, minmax(0, 1fr)); } .planned .hcard { padding: 30px 28px; } .planned .hcard__name { font-size: 1.4375rem; } }
 .hcard { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
 @media (min-width: 1000px) { .hcard { padding: 36px; } }
 .hcard__head { padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
@@ -691,6 +693,23 @@ main:focus { outline: none; }
 .rights__links { display: flex; flex-wrap: wrap; gap: 12px; }
 .section--band .btn--secondary { color: var(--on-dark); border-color: rgba(248, 244, 236, .45); }
 .section--band .btn--secondary:hover { background: var(--teal-850); color: #fff; border-color: var(--on-dark); }
+/* “With you”: six moments, each linking to the section that makes the commitment in full */
+.moments { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+@media (min-width: 720px) { .moments { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1040px) { .moments { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+.moment { display: flex; flex-direction: column; background: var(--teal-850); border: 1px solid var(--line-dark); border-radius: var(--radius); padding: 22px 24px 12px; }
+.moment__head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.moment__icon { width: 40px; height: 40px; padding: 9px; border-radius: 50%; color: var(--gold-light); border: 1px solid rgba(227, 201, 143, .4); }
+.moment__when { margin: 0; color: var(--gold-light); font-size: 1rem; letter-spacing: .03em; }
+.moment__title { color: var(--on-dark); font-size: 1.25rem; font-weight: 500; margin: 0 0 .35em; }
+.moment__text { font-size: 1rem; color: var(--on-dark-muted); margin: 0 0 8px; }
+/* inline, so a label that wraps keeps its arrow after the last word; the padding keeps the tap target at 44px */
+.section--band a.moment__more { margin-top: auto; align-self: flex-start; display: inline-block; padding: 10px 0; line-height: 1.5; color: var(--gold-light); font-weight: 500; text-decoration: none; }
+.section--band a.moment__more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.moment__more .nowrap { white-space: nowrap; }
+.moment__more .icon { margin-left: 6px; transition: transform .2s ease; }
+@media (max-width: 719px) { .moment { padding: 18px 20px 6px; } .moment__head { margin-bottom: 10px; } .moment__icon { width: 36px; height: 36px; padding: 8px; } }
+.moment__more:hover .icon { transform: translateX(3px); }
 
 /* ---------- going home ---------- */
 .pack { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }

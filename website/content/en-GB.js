@@ -125,6 +125,23 @@ window.MB_CONTENT["en-GB"] = {
     ]
   },
 
+  // “With you”: the heart of the service in one place. Each moment restates a commitment made in full further down
+  // the page, and links to it. Nothing here may promise more than the section it links to — anything that depends on
+  // a readiness switch in config.js (family updates, emergency contact, implant passport…) stays out of this list.
+  withYou: {
+    eyebrow: "With you",
+    title: "Every step of the way, you’re not on your own",
+    intro: "We are a bridge: on one side, your life and your doctors at home; on the other, a hospital in China. These are the moments we cross it with you.",
+    items: [
+      { icon: "shield", when: "Before anything else", title: "Is the journey right for you?", text: "Before we talk about hospitals or prices, doctors check that the journey itself is safe for you. If it isn’t, we tell you plainly.", href: "#right-for-you", more: "What doctors check first" },
+      { icon: "file", when: "Before you travel", title: "A plan and a price, in writing", text: "You receive the hospital specialists’ review of your case in English, a written itemised estimate, and a day-by-day plan for your stay.", href: "#how-it-works", more: "How it works, step by step" },
+      { icon: "chat", when: "At the hospital", title: "An interpreter beside you", text: "An interpreter is with you at every appointment and interprets exactly — nothing added, nothing softened. One named coordinator looks after the details.", href: "#what-to-expect", more: "What a Chinese hospital feels like" },
+      { icon: "video", when: "While you’re away", title: "The people you love, close by", text: "Family members can travel with you, with visa checklists, a hotel and local transport arranged for them too. Video calls home are set up before the trip, so you can talk every day.", href: "#family", more: "For your family" },
+      { icon: "user", when: "All the way through", title: "The final say is yours", text: "Paying our fee or arriving in China never takes away your right to decide. You can say no to a treatment — even on the day itself.", href: "#your-rights", more: "Your rights" },
+      { icon: "home", when: "Back home", title: "A record your doctor can read", text: "You leave with a complete record — an English discharge summary, your medicines by their international names, and your scans — so the doctor at home can see what was done.", href: "#going-home", more: "Going home" }
+    ]
+  },
+
   suitability: {
     eyebrow: "Safety first",
     title: "Is travelling to China right for you?",
@@ -223,7 +240,7 @@ window.MB_CONTENT["en-GB"] = {
       eu: [
         { label: "Waiting", text: "Germany publishes no official waiting-time figures; the four-week rule applies to appointments arranged through the appointment service centres.[^tss] In France, 43% of patients waited between two months and a year to see a specialist.[^specialist] Median waits for a hip replacement reach 343 days in Poland and 667 days in Slovenia.[^oecd]" },
         { label: "Flights", text: "Direct flights take about 10 hours from Frankfurt to Beijing, and about 10 hours from Paris to Beijing.[^flights]" },
-        { label: "Language", text: "This website is in English and Simplified Chinese; German and French versions are planned. Languages our team can help you in: [TO BE FILLED]." },
+        { label: "Language", text: "This website is in English and Simplified Chinese. Languages our team can help you in: [TO BE FILLED]." },
         { label: "Insurance and visas", text: "Cover and visa rules differ from country to country. We help you get a written answer from your insurer, and check the current visa rules for your nationality, before you travel — see [the visa question](#faq-visa)." }
       ],
       usd: [
@@ -301,13 +318,13 @@ window.MB_CONTENT["en-GB"] = {
   hospitals: {
     eyebrow: "Hospitals",
     title: "Three cities, four hospitals we can help you reach",
-    intro: "These hospitals have international departments that accept bookings from patients abroad. We can help you contact them and coordinate your case. We have not signed formal partnership agreements with them, so we don’t call them ‘partner hospitals’. If that changes, we’ll say so here — with the date.",
+    intro: "These hospitals have international departments that accept bookings from patients abroad. We can help you contact them and coordinate your case. We call them ‘hospitals we can help you contact’, not ‘partner hospitals’ — we keep that term for hospitals with a signed written agreement, shown here with its date.",
     noContacts: "You won’t find hospital phone numbers or addresses here, on purpose: you contact us and we coordinate with the hospital, so you never have to deal with out-of-date numbers or a language barrier. Each hospital’s official source is listed so you can check it yourself.",
     statuses: {
       public: "Public information",
       contact: "Hospital we can help you contact",
       partner: "Formal partner — written agreement",
-      planned: "Planned city — not covered yet"
+      planned: "Planned city"
     },
     chooser: {
       title: "Which city fits you?",
@@ -408,16 +425,17 @@ window.MB_CONTENT["en-GB"] = {
         international: "International Medical Department, opened in November 2019: more than 20 specialties, multidisciplinary consultations, premium health checks, VIP wards and medical records in English.",
         languages: "English is mainly available through the international department and VIP services. In the hospital’s regular departments you’ll need an interpreter — which is exactly what we provide.",
         strengths: "Haematology, emergency medicine, rehabilitation medicine, obstetrics and gynaecology, neurosurgery, cardiology and gastroenterology.",
-        alsoInCity: "Shandong Provincial Hospital (strong in cardiovascular medicine, neurology, geriatrics and organ transplantation; limited English) and the Second Hospital of Shandong University.",
+        alsoInCity: "Shandong Provincial Hospital (strong in cardiovascular medicine, neurology and geriatrics; limited English) and the Second Hospital of Shandong University.",
         source: { label: "www.qiluhospital.com", url: "https://www.qiluhospital.com/" }
       }
     ],
     // Planned cities (client decision, December 2026): Guangzhou, Shenzhen and Chengdu are in the form, but we don’t
     // coordinate care there yet. One major hospital per city, from public information only: every fact needs a source
-    // in data.js, no “world-class” or “best”, and nothing that implies we can arrange care there.
+    // in data.js, no “world-class” or “best”. The “Planned city” label carries the status (client decision, 3 December
+    // 2026: no “we can’t help yet” notes on the cards), so nothing here may suggest we can already arrange care there.
     planned: {
       title: "Cities we plan to cover: Guangzhou, Shenzhen and Chengdu",
-      intro: "We don’t coordinate care in these three cities yet [TO BE IMPLEMENTED]. To give you a picture of what they offer, here is one major hospital in each, described from public information only. You can already choose these cities in the [enquiry form](#contact), and we’ll tell you honestly what we can and can’t do there.",
+      intro: "These are the next cities we plan to cover. Here is one major hospital in each, with the sources we used. If one of these cities interests you, choose it in the [enquiry form](#contact) and we’ll reply with the options open to you.",
       list: [
         {
           id: "fahsysu", city: "guangzhou", cityName: "Guangzhou", status: "planned",
@@ -427,9 +445,6 @@ window.MB_CONTENT["en-GB"] = {
             "In the top tier (A++++) of China’s Fudan University hospital rankings published in November 2024. The tier holds 20 hospitals, which are not ranked against each other.[^fudan2023]"
           ],
           international: "In March 2026 it was named one of the first 25 hospitals in Guangdong’s international medical services pilot (2026–2027). The pilot serves people from outside mainland China — foreign nationals among them — who pay for themselves or have international commercial health insurance.[^gdpilot]",
-          honest: [
-            "Described from public information only. We can’t help you contact this hospital yet."
-          ],
           alsoInCity: "Guangdong Provincial People’s Hospital, Sun Yat-sen University Cancer Center and Zhongshan Ophthalmic Center (eyes).",
           source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
         },
@@ -442,11 +457,7 @@ window.MB_CONTENT["en-GB"] = {
           ],
           international: "An International Medical Center offering medical care and health checks to international standards, according to the Shenzhen government and the University of Hong Kong.[^hkuszh]",
           strengths: "Ways of working brought from Hong Kong: package prices for general practice, hospital stays and some conditions; appointments for every visit; and care by a team of doctors.[^hkuszh]",
-          honest: [
-            "Described from public information only. We can’t help you contact this hospital yet.",
-            "It isn’t among the 100 hospitals in the Fudan rankings published in November 2024; the only Shenzhen hospital in that list is Shenzhen People’s Hospital. We describe this one for its international accreditation and the way it is run.[^fudan2023]"
-          ],
-          alsoInCity: "Shenzhen People’s Hospital and Peking University Shenzhen Hospital.",
+          alsoInCity: "Shenzhen People’s Hospital — the only Shenzhen hospital among the 100 in the Fudan rankings published in November 2024[^fudan2023] — and Peking University Shenzhen Hospital.",
           source: { label: "Shenzhen Municipal Government — hospital profile (Chinese)", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
         },
         {
@@ -457,10 +468,7 @@ window.MB_CONTENT["en-GB"] = {
             "Second overall in China’s Fudan University hospital rankings published in November 2023.[^fudan2022] The next edition, published in November 2024, switched to tiers and placed it among the 20 hospitals in the top tier (A++++).[^fudan2023]"
           ],
           international: "An International Medical Center inside the hospital (also called the International Hospital of Sichuan Province): a daily outpatient clinic for most health problems and check-ups, whose nurses book specialist consultations when needed. The hospital has English web pages for booking and finding a doctor.[^wch]",
-          strengths: "Areas the hospital lists include adult living-donor liver transplantation, lung cancer surgery, cardiac intervention, minimally invasive gastrointestinal surgery, and severe pancreatitis treated with combined Chinese and Western medicine.[^wch]",
-          honest: [
-            "Described from public information only. We can’t help you contact this hospital yet."
-          ],
+          strengths: "Areas the hospital lists include lung cancer surgery, cardiac intervention, minimally invasive gastrointestinal surgery, and severe pancreatitis treated with combined Chinese and Western medicine.[^wch]",
           alsoInCity: "Sichuan Provincial People’s Hospital.",
           source: { label: "wchscu.cn (English)", url: "https://wchscu.cn/about_us.html" }
         }
@@ -1081,11 +1089,11 @@ window.MB_CONTENT["en-GB"] = {
       { label: "Data protection contact", value: "{{dataProtectionContact}}" }
     ],
     labelsTitle: "How we label hospitals",
-    labelsText: "We use three labels and never mix them up: **public information** (facts the hospital publishes), **hospitals we can help you contact**, and **formal partners** — only with a signed written agreement. We have no formal partners yet.",
+    labelsText: "We use three labels and never mix them up: **public information** (facts the hospital publishes), **hospitals we can help you contact**, and **formal partners** — only with a signed written agreement, shown with its date.",
     stories: {
       title: "Patient stories",
-      card: "Real patient stories, shared with consent, coming soon.",
-      text: "We haven’t published any patient stories yet — and we won’t invent any. When patients choose to share their experience, you’ll read it here in their own words, with their written consent."
+      card: "Real patients, in their own words.",
+      text: "When patients choose to share their experience, you’ll read it here — in their own words, with their written consent. We never write a story on anyone’s behalf, and we never invent one."
     }
   },
 
@@ -1138,7 +1146,7 @@ window.MB_CONTENT["en-GB"] = {
         // Each language is written in its own name, so these labels are the same in every version of the site.
         language: {
           label: "Preferred language",
-          hint: "The language you’d like us to use with you. If we can’t offer it, we’ll say so straight away.",
+          hint: "The language you’d like us to use with you. Our first reply confirms the languages we can help you in.",
           placeholder: "Choose a language",
           options: [
             { value: "en", label: "English", lang: "en" },
@@ -1168,7 +1176,7 @@ window.MB_CONTENT["en-GB"] = {
         // Choosing a city is a wish — never imply we already work there.
         destination: {
           label: "Preferred city in China",
-          hint: "Only if you already have a city in mind. Guangzhou, Shenzhen and Chengdu are cities we plan to cover — we don’t coordinate care there yet. For the others, we’ll tell you which hospitals we can help you contact.",
+          hint: "Only if you already have a city in mind. Guangzhou, Shenzhen and Chengdu are the next cities we plan to cover; for Beijing, Shanghai and Jinan, we’ll tell you which hospitals we can help you contact.",
           placeholder: "Not sure yet",
           options: [
             { value: "beijing", label: "Beijing" },
@@ -1273,7 +1281,7 @@ window.MB_CONTENT["en-GB"] = {
       openWhatsApp: "Open in WhatsApp",
       openEmail: "Open in email",
       reset: "Start again",
-      missingChannels: "Our WhatsApp number and email address will appear here once confirmed [TO BE FILLED]. For now, please copy the message.",
+      missingChannels: "Our WhatsApp number and email address: [TO BE FILLED]. Copy your message so it’s ready to send.",
       emailSubject: "Free assessment request",
       summary: {
         greeting: "Hello {{brand}},",
@@ -1580,7 +1588,7 @@ window.MB_CONTENT["en-GB"] = {
   // ---------------------------------------------------------------------------
   privacyPage: {
     title: "Privacy and your medical data",
-    status: "Draft for legal review — not yet a final privacy notice. [Final version TO BE FILLED after a GDPR and PIPL assessment]",
+    statusNote: "Draft for legal review. [Final version TO BE FILLED after a GDPR and PIPL assessment]",
     backBtn: "Back to the main site",
     sections: [
       {
@@ -1641,7 +1649,7 @@ window.MB_CONTENT["en-GB"] = {
         id: "records",
         title: "Sharing your records safely",
         paragraphs: [
-          "We don’t yet have a secure upload system. Until we do, we agree a safe way to share your records with you directly — never through this website. [Secure channel TO BE FILLED]"
+          "Medical records are never sent through this website. We agree a secure way to share them with you directly. [Secure channel TO BE FILLED]"
         ]
       }
     ]

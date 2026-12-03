@@ -632,6 +632,25 @@
       "</div></section>";
   }
 
+  // A link label followed by an arrow that never wraps onto a line of its own: the last word travels with it.
+  function keepArrow(label) {
+    var s = String(label), i = s.lastIndexOf(" ");
+    return fmt(s.slice(0, i + 1)) + '<span class="nowrap">' + fmt(s.slice(i + 1)) + icon("arrow") + "</span>";
+  }
+
+  // “With you”: six moments on the dark band, each linking to the section that makes the commitment in full.
+  function renderWithYou() {
+    var W = C.withYou;
+    if (!W || !W.items || !W.items.length) return "";
+    var items = '<ol class="moments">' + W.items.map(function (m) {
+      return '<li class="moment"><div class="moment__head">' + icon(m.icon, "moment__icon") +
+        '<p class="moment__when">' + fmt(m.when) + "</p></div>" +
+        '<h3 class="moment__title">' + fmt(m.title) + '</h3><p class="moment__text">' + fmt(m.text) + "</p>" +
+        '<a class="moment__more" href="' + esc(m.href) + '">' + keepArrow(m.more) + "</a></li>";
+    }).join("") + "</ol>";
+    return sectionOpen("with-you", "section--band section--with-you", W.eyebrow, W.title, W.intro) + items + sectionClose;
+  }
+
   function renderSuitability() {
     var s = C.suitability;
     var cards = s.cards.map(function (c) {
@@ -784,7 +803,8 @@
     return '<article class="hcard" id="hospital-' + esc(h.id) + '" data-city="' + esc(h.city) + '">' +
       '<div class="hcard__head"><p class="hcard__city">' + icon("pin") + fmt(h.cityName) + "</p>" +
       "<" + hn + ' class="hcard__name">' + fmt(h.name) + "</" + hn + ">" +
-      '<p class="hcard__local" lang="zh-CN">' + esc(h.localName) + "</p>" +
+      // the Chinese name under the English one; skipped when the heading already contains it (the Chinese version)
+      (h.localName && h.name.indexOf(h.localName) === -1 ? '<p class="hcard__local" lang="zh-CN">' + esc(h.localName) + "</p>" : "") +
       '<p class="status status--' + esc(h.status) + '">' + esc(C.hospitals.statuses[h.status] || "") + "</p></div>" +
       "<" + hl + ' class="hcard__label">' + esc(Lb.known) + "</" + hl + ">" + list(h.known, "list list--dots") +
       (h.bestFor ? '<p class="hcard__best"><strong>' + esc(Lb.bestFor) + ":</strong> " + fmt(h.bestFor) + "</p>" : "") +
@@ -1166,7 +1186,7 @@
     return '<a class="skip-link" href="#main">' + esc(C.ui.skipLink) + "</a>" +
       renderDraftBanner() + renderTopBar(true) + renderHeader() +
       '<main id="main" tabindex="-1">' +
-      renderHero() + renderEmpathy() + renderSuitability() + renderWhy() + renderWaiting() + renderCosts() +
+      renderHero() + renderEmpathy() + renderWithYou() + renderSuitability() + renderWhy() + renderWaiting() + renderCosts() +
       renderStrengths() + renderHospitals() + renderTreatments() + renderExpect() + renderJourney() + renderSteps() +
       renderFamily() + renderContingency() + renderPackages() + renderMoney() + renderRights() + renderGoingHome() + renderFaq() +
       renderTeam() + renderContact() + renderSources() +
@@ -1280,7 +1300,7 @@
     var P = C.privacyPage;
     return subPageStart(
       '<h1 class="sp__title">' + fmt(P.title) + "</h1>" +
-      '<p class="warn">' + icon("info") + "<span>" + fmt(P.status) + "</span></p>") +
+      '<p class="warn">' + icon("info") + "<span>" + fmt(P.statusNote) + "</span></p>") +
       docLayout(renderToc(P.sections), renderSubSections(P.sections)) +
       subPageEnd();
   }

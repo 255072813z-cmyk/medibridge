@@ -119,6 +119,23 @@ window.MB_CONTENT["zh-CN"] = {
     ]
   },
 
+  // “With you”: the heart of the service in one place. Each moment restates a commitment made in full further down
+  // the page, and links to it. Nothing here may promise more than the section it links to — anything that depends on
+  // a readiness switch in config.js (family updates, emergency contact, implant passport…) stays out of this list.
+  withYou: {
+    eyebrow: "与您同行",
+    title: "每一步，您都不是一个人",
+    intro: "我们是一座桥：一头是您在家乡的生活和医生，一头是中国的医院。下面这些时刻，我们陪您一起走过这座桥。",
+    items: [
+      { icon: "shield", when: "在一切开始之前", title: "这趟旅程适合您吗？", text: "在谈医院和价格之前，先由医生确认这趟旅程本身对您是安全的。如果不安全，我们会直接告诉您。", href: "#right-for-you", more: "医生需要先确认的事项" },
+      { icon: "file", when: "出发之前", title: "书面的计划和价格", text: "您会收到医院专科医生对您病例的审阅意见（英文）、一份书面的分项费用估算，以及按天安排的行程计划。", href: "#how-it-works", more: "服务流程，一步一步来" },
+      { icon: "chat", when: "在医院里", title: "翻译就在您身边", text: "每次就诊都有翻译陪在您身边，如实翻译——不添油加醋，也不刻意淡化。一位固定的专属协调员负责打理各种细节。", href: "#what-to-expect", more: "中国医院是什么样的" },
+      { icon: "video", when: "您不在家的日子里", title: "让家人离您更近", text: "家人可以与您同行，签证材料清单、酒店和当地交通也会为他们一并安排。出发前我们就会帮您设置好视频通话，每天都能和家里通话。", href: "#family", more: "给您的家人" },
+      { icon: "user", when: "自始至终", title: "最后的决定，由您来做", text: "支付我们的服务费或抵达中国，都不会剥夺您的决定权。您可以拒绝某项治疗——哪怕是在治疗当天。", href: "#your-rights", more: "您的权利" },
+      { icon: "home", when: "回到家后", title: "一份家乡医生看得懂的记录", text: "您离开时会带上一份完整的记录——英文出院小结、按国际通用名列出的用药清单，以及您的影像资料——让家乡的医生了解您做了哪些治疗。", href: "#going-home", more: "回家" }
+    ]
+  },
+
   suitability: {
     eyebrow: "安全第一",
     title: "去中国就医适合您吗？",
@@ -217,7 +234,7 @@ window.MB_CONTENT["zh-CN"] = {
       eu: [
         { label: "等待", text: "德国没有公布官方的等待时间数据；四周规定适用于通过预约服务中心安排的预约。[^tss] 在法国，43% 的患者看专科要等两个月到一年。[^specialist] 髋关节置换的等待时间中位数在波兰达 343 天，在斯洛文尼亚达 667 天。[^oecd]" },
         { label: "航班", text: "法兰克福直飞北京约 10 小时，巴黎直飞北京也约 10 小时。[^flights]" },
-        { label: "语言", text: "本网站目前有英文版和简体中文版；德文版和法文版正在计划中。我们团队能用哪些语言为您服务：[TO BE FILLED]。" },
+        { label: "语言", text: "本网站有英文版和简体中文版。我们团队能用哪些语言为您服务：[TO BE FILLED]。" },
         { label: "保险与签证", text: "保险保障范围和签证规定因国家而异。出发前，我们会帮您向保险公司取得书面答复，并核实适用于您国籍的现行签证规定——参见[签证问题](#faq-visa)。" }
       ],
       usd: [
@@ -295,13 +312,13 @@ window.MB_CONTENT["zh-CN"] = {
   hospitals: {
     eyebrow: "医院",
     title: "三座城市，四家我们可协助您联系的医院",
-    intro: "这些医院设有国际部，接受海外患者预约。我们可以帮您联系这些医院并协调您的就诊。我们没有与它们签订正式合作协议，所以不称它们为“合作医院”。如果情况有变，我们会在这里说明，并注明日期。",
+    intro: "这些医院设有国际部，接受海外患者预约。我们可以帮您联系这些医院并协调您的就诊。我们称它们为“可协助联系的医院”，而不是“合作医院”——这个称呼只用于签署了书面协议的医院，并会在这里注明签署日期。",
     noContacts: "这里特意不列出医院的电话和地址：您联系我们，由我们与医院协调，这样您就不必面对过时的号码或语言障碍。每家医院都列出了官方信息来源，方便您自己核实。",
     statuses: {
       public: "公开信息",
       contact: "可协助联系的医院",
       partner: "正式合作——已签书面协议",
-      planned: "拟覆盖城市 · 尚未开通"
+      planned: "拟覆盖城市"
     },
     chooser: {
       title: "哪座城市适合您？",
@@ -402,16 +419,17 @@ window.MB_CONTENT["zh-CN"] = {
         international: "国际医疗部于 2019 年 11 月开设：20 多个专科、多学科会诊、高端体检、VIP 病房，以及英文病历。",
         languages: "英语服务主要通过国际医疗部和 VIP 服务提供。在医院的普通科室，您需要翻译——而这正是我们提供的服务。",
         strengths: "血液科、急诊医学、康复医学、妇产科、神经外科、心内科和消化内科。",
-        alsoInCity: "山东省立医院（心血管、神经内科、老年医学和器官移植见长；英语服务有限）和山东大学第二医院。",
+        alsoInCity: "山东省立医院（心血管、神经内科和老年医学见长；英语服务有限）和山东大学第二医院。",
         source: { label: "www.qiluhospital.com", url: "https://www.qiluhospital.com/" }
       }
     ],
     // Planned cities (client decision, December 2026): Guangzhou, Shenzhen and Chengdu are in the form, but we don’t
     // coordinate care there yet. One major hospital per city, from public information only: every fact needs a source
-    // in data.js, no “world-class” or “best”, and nothing that implies we can arrange care there.
+    // in data.js, no “world-class” or “best”. The “Planned city” label carries the status (client decision, 3 December
+    // 2026: no “we can’t help yet” notes on the cards), so nothing here may suggest we can already arrange care there.
     planned: {
       title: "拟覆盖城市：广州、深圳、成都",
-      intro: "这三座城市我们目前还不能协调就医 [TO BE IMPLEMENTED]。为了让您了解当地的医疗条件，下面每座城市介绍一家大型医院，信息全部来自公开资料。您现在就可以在[咨询表单](#contact)里选择这些城市，我们会如实告诉您在当地能做什么、不能做什么。",
+      intro: "这是我们下一步计划覆盖的三座城市。下面为每座城市介绍一家大型医院，并注明信息来源。如果您对其中某座城市感兴趣，可以在[咨询表单](#contact)里选择，我们会在回复中告诉您有哪些选择。",
       list: [
         {
           id: "fahsysu", city: "guangzhou", cityName: "广州", status: "planned",
@@ -421,9 +439,6 @@ window.MB_CONTENT["zh-CN"] = {
             "在 2024 年 11 月发布的复旦版《中国医院排行榜》中进入最高等级（A++++）。该等级共 20 家医院，彼此不分先后。[^fudan2023]"
           ],
           international: "2026 年 3 月入选广东省首批 25 家国际医疗服务试点医院（试点期 2026–2027 年）。试点面向港澳台居民、外籍人士和海外华人等自费或持有国际商业保险的人群。[^gdpilot]",
-          honest: [
-            "以上信息只来自公开资料。我们目前还不能协助您联系这家医院。"
-          ],
           alsoInCity: "广东省人民医院、中山大学肿瘤防治中心、中山大学中山眼科中心（眼科）。",
           source: { label: "www.gzsums.net", url: "http://www.gzsums.net/" }
         },
@@ -436,11 +451,7 @@ window.MB_CONTENT["zh-CN"] = {
           ],
           international: "据深圳市政府和香港大学的介绍，医院设有国际医疗中心，按国际标准提供医疗服务和健康评估。[^hkuszh]",
           strengths: "引入香港的做法：全科、住院及部分病种打包收费，全预约就诊，团队诊疗。[^hkuszh]",
-          honest: [
-            "以上信息只来自公开资料。我们目前还不能协助您联系这家医院。",
-            "2024 年 11 月发布的复旦版《中国医院排行榜》共收录 100 家医院，其中没有这家医院；榜单里唯一的深圳医院是深圳市人民医院。我们介绍它，是因为它的国际认证和运营方式。[^fudan2023]"
-          ],
-          alsoInCity: "深圳市人民医院、北京大学深圳医院。",
+          alsoInCity: "深圳市人民医院（2024 年 11 月发布的复旦版排行榜全国 100 家医院中唯一的深圳医院）[^fudan2023]、北京大学深圳医院。",
           source: { label: "深圳市人民政府——医院介绍", url: "https://www.sz.gov.cn/hospital/ssyy/gdszyy/content/post_9383973.html" }
         },
         {
@@ -451,10 +462,7 @@ window.MB_CONTENT["zh-CN"] = {
             "在 2023 年 11 月发布的复旦版《中国医院排行榜》中综合排名全国第二。[^fudan2022] 2024 年 11 月发布的下一版改为分等级评价，它进入最高等级（A++++，共 20 家医院）。[^fudan2023]"
           ],
           international: "医院内设国际医疗中心（又称四川省国际医院）：门诊每天开放，可看大多数常见健康问题、做年度体检；需要专科会诊时，由国际部护士代为预约。医院有英文网页，可预约就诊、查找医生。[^wch]",
-          strengths: "医院列出的优势领域包括：成人活体肝移植、肺癌外科、心脏介入、微创胃肠外科，以及中西医结合治疗重症胰腺炎等。[^wch]",
-          honest: [
-            "以上信息只来自公开资料。我们目前还不能协助您联系这家医院。"
-          ],
+          strengths: "医院列出的优势领域包括：肺癌外科、心脏介入、微创胃肠外科，以及中西医结合治疗重症胰腺炎等。[^wch]",
           alsoInCity: "四川省人民医院。",
           source: { label: "wchscu.cn（英文版）", url: "https://wchscu.cn/about_us.html" }
         }
@@ -1075,11 +1083,11 @@ window.MB_CONTENT["zh-CN"] = {
       { label: "数据保护联系人", value: "{{dataProtectionContact}}" }
     ],
     labelsTitle: "我们如何标注医院",
-    labelsText: "我们使用三种标签，从不混用：**公开信息**（医院自己公布的事实）、**可协助联系的医院**，以及**正式合作方**——仅限已签署书面协议的。目前我们还没有任何正式合作方。",
+    labelsText: "我们使用三种标签，从不混用：**公开信息**（医院自己公布的事实）、**可协助联系的医院**，以及**正式合作方**——仅限已签署书面协议的，并注明签署日期。",
     stories: {
       title: "患者故事",
-      card: "真实的患者故事（经本人同意分享）即将推出。",
-      text: "我们还没有发布任何患者故事——也绝不会编造。当患者愿意分享自己的经历时，您会在这里读到他们自己的话，并附有他们的书面同意。"
+      card: "真实的患者，用自己的话讲述。",
+      text: "当患者愿意分享自己的经历时，您会在这里读到——用他们自己的话，并附有他们的书面同意。我们从不替任何人代写，也从不编造。"
     }
   },
 
@@ -1132,7 +1140,7 @@ window.MB_CONTENT["zh-CN"] = {
         // Each language is written in its own name, so these labels are the same in every version of the site.
         language: {
           label: "服务语言",
-          hint: "您希望我们用哪种语言和您沟通。如果暂时提供不了，我们会第一时间告诉您。",
+          hint: "您希望我们用哪种语言和您沟通。我们会在第一次回复中确认可以用哪些语言为您服务。",
           placeholder: "选择语言",
           options: [
             { value: "en", label: "English", lang: "en" },
@@ -1162,7 +1170,7 @@ window.MB_CONTENT["zh-CN"] = {
         // Choosing a city is a wish — never imply we already work there.
         destination: {
           label: "意向城市",
-          hint: "如果您已有想去的城市，可以在这里选择。广州、深圳、成都为拟覆盖城市，目前还不能协调就医；其他城市，我们会告诉您在那里可以协助联系哪些医院。",
+          hint: "如果您已有想去的城市，可以在这里选择。广州、深圳、成都是我们下一步计划覆盖的城市；北京、上海、济南，我们会告诉您在那里可以协助联系哪些医院。",
           placeholder: "还没确定",
           options: [
             { value: "beijing", label: "北京" },
@@ -1267,7 +1275,7 @@ window.MB_CONTENT["zh-CN"] = {
       openWhatsApp: "在 WhatsApp 中打开",
       openEmail: "在电子邮件中打开",
       reset: "重新填写",
-      missingChannels: "我们的 WhatsApp 号码和电子邮件地址确认后会显示在这里 [TO BE FILLED]。目前请先复制需求单。",
+      missingChannels: "我们的 WhatsApp 号码和电子邮件地址：[TO BE FILLED]。请复制需求单，方便随时发送。",
       emailSubject: "免费评估申请",
       summary: {
         greeting: "{{brand}} 您好：",
@@ -1574,7 +1582,7 @@ window.MB_CONTENT["zh-CN"] = {
   // ---------------------------------------------------------------------------
   privacyPage: {
     title: "隐私与您的医疗数据",
-    status: "Draft for legal review — not yet a final privacy notice. [Final version TO BE FILLED after a GDPR and PIPL assessment]",
+    statusNote: "供法律审阅的草稿。[GDPR 和《个人信息保护法》评估后的正式版本：TO BE FILLED]",
     backBtn: "返回网站首页",
     sections: [
       {
@@ -1635,7 +1643,7 @@ window.MB_CONTENT["zh-CN"] = {
         id: "records",
         title: "安全地分享您的病历",
         paragraphs: [
-          "我们目前还没有安全上传系统。在此之前，我们会直接和您约定一种安全的方式来分享病历——绝不通过本网站。[安全渠道：TO BE FILLED]"
+          "病历绝不通过本网站发送。我们会直接和您约定一种安全的方式来分享病历。[安全渠道：TO BE FILLED]"
         ]
       }
     ]

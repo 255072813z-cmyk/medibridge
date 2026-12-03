@@ -81,7 +81,7 @@ function resolve(text) {
 
 const TITLES = {
   meta: "Page titles and descriptions", ui: "Interface text (buttons, labels, messages)", nav: "Navigation",
-  hero: "Home — first screen", empathy: "Home — “if you’re waiting”", suitability: "Home — is this right for you?",
+  hero: "Home — first screen", empathy: "Home — “if you’re waiting”", withYou: "Home — with you (six moments)", suitability: "Home — is this right for you?",
   why: "Home — why China", waiting: "Home — waiting times", costs: "Home — costs", strengths: "Home — medical strengths",
   hospitals: "Home — hospitals we can help you contact", treatments: "Home — treatments", expect: "Home — what to expect",
   journey: "Home — sample itineraries", steps: "Home — how it works (seven steps)", family: "Home — for your family",

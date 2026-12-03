@@ -115,13 +115,28 @@ const flat = (s) => s.replace(/\n/g, " / ");
         cities: planned.map((c) => c.dataset.city).join("|"),
         marked: planned.every((c) => c.querySelector(".status").classList.contains("status--planned")),
         nested: planned.every((c) => c.querySelector(".hcard__name").tagName === "H4") && !!document.querySelector("#planned-cities > h3.subhead"),
-        notReady: !!document.querySelector("#planned-cities .planned__intro .tbi")
+        status: planned.map((c) => c.querySelector(".status").textContent.trim()).join("|"),
+        // client decision (3 Dec 2026): no “we can’t help yet” notes and no [TO BE IMPLEMENTED] here — the label says it
+        quiet: !document.querySelector("#planned-cities .tbi, #planned-cities .honest")
       };
     });
     check("the four hospitals we can help you reach keep their status", hosp.reach.length === 4 && hosp.reach.every((c) => /status--contact/.test(c)), hosp.reach.join(", "));
     check("planned cities: Guangzhou, Shenzhen, Chengdu, each marked as planned", hosp.cities === "guangzhou|shenzhen|chengdu" && hosp.marked, hosp.cities);
     check("planned-city cards sit under their own heading", hosp.nested);
-    check("planned cities are marked [TO BE IMPLEMENTED]", hosp.notReady);
+    check("planned-city cards are labelled “Planned city”", hosp.status === "Planned city|Planned city|Planned city", hosp.status);
+    check("planned cities carry no “can’t help yet” notes", hosp.quiet);
+    // “With you”: six moments right after “If you’re waiting”, each linking to a section on this page
+    const wy = await page.evaluate(() => {
+      const s = document.getElementById("with-you");
+      if (!s) return null;
+      const links = Array.from(s.querySelectorAll(".moment a.moment__more")).map((a) => a.getAttribute("href"));
+      return { prev: s.previousElementSibling && s.previousElementSibling.id, next: s.nextElementSibling && s.nextElementSibling.id,
+        n: s.querySelectorAll("ol.moments > li.moment").length, heads: s.querySelectorAll(".moment h3.moment__title").length,
+        links: links.join(" "), ok: links.length === 6 && links.every((h) => h.charAt(0) === "#" && !!document.getElementById(h.slice(1))) };
+    });
+    check("‘With you’ sits between ‘If you’re waiting’ and the safety section, with six moments",
+      !!wy && wy.n === 6 && wy.heads === 6 && wy.prev === "if-youre-waiting" && wy.next === "right-for-you", JSON.stringify(wy));
+    check("‘With you’: every moment links to a section on this page", !!wy && wy.ok, wy && wy.links);
     // the illustrative-photo label: under the photo, never on it, and still readable
     const label = await page.evaluate(() => {
       const l = document.querySelector(".hero__photo-label"), pic = document.querySelector(".hero__visual picture");
@@ -214,7 +229,9 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("中文: city options", (await optionTexts(page, "f-destination")).join("|") === "北京|上海|广州|深圳|成都|济南");
     check("中文: language names stay in their own language", (await optionTexts(page, "f-language")).join("|") === "English|Deutsch|Français|Русский|中文");
     check("中文: planned-city cards say 拟覆盖城市", (await page.locator("#planned-cities .status--planned").allInnerTexts()).join("|") ===
-      "拟覆盖城市 · 尚未开通|拟覆盖城市 · 尚未开通|拟覆盖城市 · 尚未开通");
+      "拟覆盖城市|拟覆盖城市|拟覆盖城市");
+    check("中文: ‘With you’ has its title and six moments", (await page.locator("#with-you-title").innerText()).trim() === "每一步，您都不是一个人" &&
+      await page.locator("#with-you .moment").count() === 6);
     check("中文: photo label reads 示意图", (await page.locator(".hero__photo-label").innerText()).trim() === "示意图");
     check("中文: planned stay options", (await optionTexts(page, "f-stay")).join("|") === "1周以内|1–2周|2–4周|1个月以上");
     check("中文: services", (await boxTexts(page, "services")).join("|") === "接机|陪诊 + 医疗翻译|住院陪护|酒店与用车|签证邀请协助|回国远程随访");
