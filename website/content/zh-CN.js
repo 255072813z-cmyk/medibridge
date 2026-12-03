@@ -22,7 +22,7 @@ window.MB_CONTENT["zh-CN"] = {
   numberLocale: "zh-CN",
 
   meta: {
-    title: "{{brand}} — 来中国看病，全程有人陪在您身边",
+    title: "{{brand}} — 来中国看病，有人陪在您身边",
     description: "为英国和欧洲患者提供的国际患者陪诊与协调服务：出发前由医院审阅您的病例并给出书面价格，每次就诊都有翻译陪同，从机场到回家全程有人协助。",
     shareTitle: "{{brand}} — 给家人和医生看的简要说明",
     privacyTitle: "{{brand}} — 隐私与您的医疗数据",
