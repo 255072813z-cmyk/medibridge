@@ -1443,7 +1443,7 @@ window.MB_CONTENT["zh-CN"] = {
     noTracking: "本网站不使用 Cookie，不做任何追踪，也不在您的浏览器中存储任何内容。",
     copyright: "© {{year}} {{companyName}}",
     // shown only while a photo is on the page; name the photographers of the photos in config.js
-    photoCredit: "照片：Arturo Esparza、Hans Reniers、Arseny Togulev，来自 Unsplash。"
+    photoCredit: "照片：Arturo Esparza、Hans Reniers、Arseny Togulev、Road Trip with Raj、Aron Visuals、Lee Robinson、Jen P.、Marius Dumitrascu、Álvaro Serrano，来自 Unsplash。"
   },
 
   floating: { whatsapp: "WhatsApp 联系我们", fallback: "联系我们" },

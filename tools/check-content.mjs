@@ -383,14 +383,14 @@ if (!blank(HP.src)) {
     else if (/\bAI\b/i.test(String((CONFIG.heroPhoto || {}).source || "")) && !/\bAI\b/.test(get(C, "hero.photoLabel"))) err("[" + code + "] heroPhoto.source 写明照片是 AI 生成的，但 hero.photoLabel 没有说明——英文版写 “Illustrative image (AI-generated)”，中文版写“示意图（AI 生成）”");
   }
 }
-// 栏目照片（config.js sectionPhotos：“经验”和“治疗”两节的标题旁）：文件必须存在，照片上必须标注“示意图”
+// 栏目照片（config.js sectionPhotos：首页各节标题旁、政策类子页面的标题旁）：文件必须存在，照片上必须标注“示意图”
 const SP = CONFIG.sectionPhotos || {};
 const usedSP = Object.keys(SP).filter((k) => !blank((SP[k] || {}).src));
 for (const k of usedSP) {
   const ph = SP[k];
   const files = [ph.src].concat(String(ph.webp || "").split(",").map((x) => x.trim().split(/\s+/)[0]).filter(Boolean));
   for (const f of files) if (!fs.existsSync(path.join(WEB, f))) err("config.js 的 sectionPhotos." + k + " 指向不存在的文件 website/" + f);
-  if (!APP.includes('sectionOpenPhoto("' + k + '"')) warn("config.js 设置了 sectionPhotos." + k + "，但 app.js 里没有哪一节用它（sectionOpenPhoto）");
+  if (!APP.includes(', "' + k + '"') && !APP.includes('"sectionPhotos.' + k)) warn("config.js 设置了 sectionPhotos." + k + "，但 app.js 里没有哪一节用它（sectionOpenPhoto、sectionOpenSide 或子页面标题）");
 }
 if (usedSP.length) for (const [code, C] of Object.entries(ALL)) {
   if (blank(get(C, "ui.photoLabel"))) err("[" + code + "] 栏目用了照片，但 ui.photoLabel 是空的——示意照片必须标注（英文版写 “Illustrative photo”，中文版写“示意图”）");

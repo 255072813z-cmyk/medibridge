@@ -458,6 +458,17 @@
       '<div class="container sphoto__inner"><div class="sphoto__panel">' + sectionHead(id, eyebrow, title, intro) + "</div></div></div>" +
       '<div class="container">';
   }
+  // A section whose heading sits beside a framed photo (config.js sectionPhotos), on the section's own light background.
+  // Wide screens: the heading on one side and the photo on the other (flip puts the photo on the left); phones and
+  // tablets: the photo above the heading. Without a photo, the section gets its usual plain heading.
+  function sectionOpenSide(id, cls, eyebrow, title, intro, key, flip) {
+    var k = "sectionPhotos." + key;
+    if (blank(cfg(k + ".src"))) return sectionOpen(id, cls, eyebrow, title, intro);
+    return '<section id="' + id + '" class="section section--side ' + (cls || "") + '" aria-labelledby="' + id + '-title"><div class="container">' +
+      '<div class="sidehead' + (flip ? " sidehead--flip" : "") + '">' + sectionHead(id, eyebrow, title, intro) +
+      '<div class="sidehead__media" aria-hidden="true">' + photoPicture(k, "(min-width: 1240px) 544px, (min-width: 1024px) 45vw, calc(100vw - 32px)") +
+      '<p class="photo-label">' + esc(C.ui.photoLabel) + "</p></div></div>";
+  }
   // Two columns on wide screens: the heading stays in view on the left while the content scrolls on the right.
   function sectionOpenSplit(id, cls, eyebrow, title, intro, aside) {
     return '<section id="' + id + '" class="section section--split ' + (cls || "") + '" aria-labelledby="' + id + '-title">' +
@@ -729,7 +740,7 @@
       '<div class="stat__figure">' + fmt(ch.figure) + "</div>" +
       '<p class="stat__note">' + fmt(ch.figureNote) + "</p>" +
       "<p>" + fmt(ch.text) + "</p></article>";
-    return sectionOpen("why-china", "section--white", w.eyebrow, w.title, w.intro) +
+    return sectionOpenSide("why-china", "section--white", w.eyebrow, w.title, w.intro, "whyChina", true) +
       '<div class="grid grid--3 stats">' + time + cost + choice + "</div>" +
       '<div class="companion">' + icon("users") + "<div><h3>" + fmt(w.companion.title) + "</h3><p>" + fmt(w.companion.text) + "</p></div></div>" +
       sectionClose;
@@ -755,7 +766,7 @@
     var table = '<div class="table-wrap"><table class="compare"><thead><tr>' +
       '<th scope="col">' + esc(w.colTopic) + '</th><th scope="col">' + esc(w.colEurope) + '</th><th scope="col">' + esc(w.colChina) + "</th>" +
       "</tr></thead><tbody>" + rows + "</tbody></table></div>";
-    return sectionOpen("waiting", "section--paper deco deco--hills", w.eyebrow, w.title, w.intro) +
+    return sectionOpenSide("waiting", "section--paper deco deco--hills", w.eyebrow, w.title, w.intro, "waiting") +
       table +
       '<blockquote class="human"><p>' + fmt(w.human) + "</p></blockquote>" +
       '<div class="country" data-slot="country">' + renderCountry() + "</div>" +
@@ -979,7 +990,7 @@
           "<p>" + fmt(d.text) + "</p></div></li>";
       }).join("") + "</ol>";
     });
-    return sectionOpen("journey", "section--paper deco deco--route", J.eyebrow, J.title, J.intro) +
+    return sectionOpenSide("journey", "section--paper deco deco--route", J.eyebrow, J.title, J.intro, "journey", true) +
       body +
       '<p class="stop-note">' + icon("shield") + "<span>" + fmt(J.stopNote) + "</span></p>" +
       '<p class="muted">' + fmt(J.extraNote) + "</p>" + sectionClose;
@@ -1002,7 +1013,7 @@
     var items = F.items.map(function (i) {
       return '<article class="card"><div class="card__icon">' + icon(i.icon) + "</div><h3 class=\"card__title\">" + fmt(i.title) + "</h3><p>" + fmt(i.text) + "</p></article>";
     }).join("");
-    return sectionOpen("family", "section--paper deco deco--moon", F.eyebrow, F.title, F.intro) +
+    return sectionOpenSide("family", "section--paper deco deco--moon", F.eyebrow, F.title, F.intro, "family") +
       '<div class="grid grid--3">' + items + "</div>" + sectionClose;
   }
 
@@ -1071,7 +1082,7 @@
       '<div class="share-card__actions"><a class="btn btn--primary" href="share.html">' + icon("printer") + fmt(G.share.open) + "</a>" +
       '<button type="button" class="btn btn--secondary" data-share-link>' + icon("share") + fmt(G.share.send) + "</button>" +
       '<p class="share-card__status" role="status" aria-live="polite"></p></div></div>';
-    return sectionOpen("going-home", "section--paper deco deco--route deco--route-home", G.eyebrow, G.title, G.intro) +
+    return sectionOpenSide("going-home", "section--paper deco deco--route deco--route-home", G.eyebrow, G.title, G.intro, "goingHome", true) +
       '<div class="grid grid--2 going-home">' + pack + side + "</div>" + share + sectionClose;
   }
 
@@ -1348,12 +1359,18 @@
   }
 
   // Sub-page frame: a title band, then the contents list (in a sticky side column on wide screens) and the text.
+  // On wide screens the title band can carry a framed photo beside the title (config.js sectionPhotos.subPages); on
+  // phones and tablets it is left out, so the document starts straight away.
   function subPageStart(head) {
     fn = { order: [], num: {} };
+    var photo = !blank(cfg("sectionPhotos.subPages.src"));
     return '<a class="skip-link" href="#main">' + esc(C.ui.skipLink) + "</a>" + renderDraftBanner() + renderTopBar(false) + renderSubHeader() +
       '<main id="main" class="subpage" tabindex="-1">' +
-      '<div class="sp-hero"><div class="container sp-hero__inner">' +
-      '<p class="eyebrow">' + fmt("{{brand}}") + "</p>" + head + "</div></div>";
+      '<div class="sp-hero' + (photo ? " sp-hero--photo" : "") + '"><div class="container sp-hero__inner">' +
+      (photo ? '<div class="sp-hero__text">' : "") + '<p class="eyebrow">' + fmt("{{brand}}") + "</p>" + head +
+      (photo ? '</div><div class="sp-hero__media" aria-hidden="true">' + photoPicture("sectionPhotos.subPages", "(min-width: 1240px) 440px, 36vw") +
+        '<p class="photo-label">' + esc(C.ui.photoLabel) + "</p></div>" : "") +
+      "</div></div>";
   }
   function docLayout(toc, body) {
     return '<div class="container doc-layout' + (toc ? "" : " doc-layout--single") + '">' +

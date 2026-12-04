@@ -1247,6 +1247,43 @@ body.modal-open { overflow: hidden; }
 :lang(zh) .hero__lead, :lang(zh) .section__intro, :lang(zh) .sp__lead { line-height: 1.8; }
 :lang(zh) .human { line-height: 1.7; }
 
+/* ---------- photos beside a heading (config.js sectionPhotos; README, section 8) ----------
+   "why China", "waiting", "journey", "family" and "going home": a framed photo on the section's own light background,
+   beside the heading on wide screens (alternating sides) and above it on phones and tablets. The sub-pages carry one
+   beside their title on wide screens only. Nothing is laid over a photo except its "Illustrative photo" label. */
+.sidehead { display: flex; flex-direction: column; margin-bottom: 36px; }
+.sidehead .section__head { margin-bottom: 0; }
+.sidehead__media, .sp-hero__media { position: relative; margin: 0; }
+.sidehead__media { order: -1; margin-bottom: 36px; }
+.sidehead__media picture { box-shadow: 0 14px 28px -22px rgba(11, 58, 54, .4); }   /* a short shadow, clear of the heading below */
+.sidehead__media picture, .sp-hero__media picture {
+  display: block; position: relative; overflow: hidden; border-radius: 22px; aspect-ratio: 16 / 9; background: var(--teal-25);
+  box-shadow: 0 30px 60px -36px rgba(11, 58, 54, .45);
+}
+.sidehead__media img, .sp-hero__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sidehead__media picture::after, .sp-hero__media picture::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 22px; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 69, .35);
+}
+@media (min-width: 640px) and (max-width: 1023px) { .sidehead__media picture { aspect-ratio: 2 / 1; } }
+@media (min-width: 1024px) {
+  .sidehead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 72px; align-items: center; margin-bottom: 64px; }
+  .sidehead .section__head { display: block; }
+  .sidehead .section__intro { margin: 20px 0 0; padding: 0; }
+  .sidehead__media { order: 0; margin: 0; }
+  .sidehead__media picture { aspect-ratio: 3 / 2; box-shadow: 0 30px 60px -36px rgba(11, 58, 54, .45); }
+  .sidehead--flip .sidehead__media { order: -1; }
+}
+.sp-hero__media { display: none; }
+@media (min-width: 1024px) {
+  .sp-hero--photo::after { display: none; }   /* the rosette in the corner makes way for the photo */
+  .sp-hero--photo { padding-bottom: calc(clamp(70px, 10.6vw, 190px) + 16px); }   /* the photo ends above the hills */
+  .sp-hero--photo .sp-hero__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38%); column-gap: 64px; align-items: center; }
+  .sp-hero__text > :last-child { margin-bottom: 0; }
+  .sp-hero__media { display: block; }
+  .sp-hero__media picture { aspect-ratio: 4 / 3; }
+}
+
 /* ---------- print ---------- */
 @media print {
   @page { margin: 16mm; }
@@ -1255,7 +1292,7 @@ body.modal-open { overflow: hidden; }
   .hero::before, .hero::after, .hero__art, .hero__visual, .deco::before, .deco::after, .section--band::before, .section--band::after, .companion::after, .share-card::after,
   .split__aside::after, .sp-hero::before, .sp-hero::after, .site-footer::before, .site-footer::after,
   #why-china::before, #costs::before, #sources::before, .hero__panel::after, .enquiry::before, .pkg--featured::after, .doc::before,
-  .verify::before, .verify::after, .sphoto__media { display: none !important; }
+  .verify::before, .verify::after, .sphoto__media, .sidehead__media, .sp-hero__media { display: none !important; }
   .sphoto { background: none; color: #000; min-height: 0; margin-bottom: 12pt; }
   .sphoto__inner { padding: 0; }
   .sphoto .eyebrow, .sphoto .section__title, .sphoto .section__intro { color: #000; }

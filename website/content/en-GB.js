@@ -1449,7 +1449,7 @@ window.MB_CONTENT["en-GB"] = {
     noTracking: "This website uses no cookies and no tracking, and stores nothing in your browser.",
     copyright: "© {{year}} {{companyName}}",
     // shown only while a photo is on the page; name the photographers of the photos in config.js
-    photoCredit: "Photos: Arturo Esparza, Hans Reniers and Arseny Togulev, on Unsplash."
+    photoCredit: "Photos on Unsplash by Arturo Esparza, Hans Reniers, Arseny Togulev, Road Trip with Raj, Aron Visuals, Lee Robinson, Jen P., Marius Dumitrascu and Álvaro Serrano."
   },
 
   floating: { whatsapp: "WhatsApp us", fallback: "Contact us" },

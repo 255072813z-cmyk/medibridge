@@ -202,7 +202,19 @@ const flat = (s) => s.replace(/\n/g, " / ");
         sp.alt === "" && sp.hidden === "true" && sp.loaded && sp.src.indexOf(file) === 0 && sp.label === "Illustrative photo" && sp.labelIn && sp.right === sp.win && !sp.over.length &&
         await page.locator("#" + id + " .sphoto__panel #" + id + "-title").count() === 1, JSON.stringify(sp));
     }
-    check("footer names the photographers", /Photos: Arturo Esparza, Hans Reniers and Arseny Togulev, on Unsplash\./.test(await page.locator(".footer__credit").innerText()));
+    // framed photos beside the heading of five sections, alternating sides on wide screens (config.js sectionPhotos)
+    for (const [id, file, left] of [["why-china", "shanghai-skyline-", true], ["waiting", "hourglass-", false], ["journey", "wing-clouds-", true],
+      ["family", "tea-at-home-", false], ["going-home", "landing-dusk-", true]]) {
+      const sp = await photoAt("#" + id + " .sidehead__media");
+      const side = await page.evaluate((id) => {
+        const m = document.querySelector("#" + id + " .sidehead__media").getBoundingClientRect(), h = document.getElementById(id + "-title").getBoundingClientRect();
+        return { photoLeft: m.right <= h.left, photoRight: m.left >= h.right };
+      }, id);
+      check("‘" + id + "’ has a framed photo beside its heading, on the " + (left ? "left" : "right") + " (decorative, loaded, labelled, no text over it)",
+        sp.alt === "" && sp.hidden === "true" && sp.loaded && sp.src.indexOf(file) === 0 && sp.label === "Illustrative photo" && sp.labelIn && !sp.over.length &&
+        (left ? side.photoLeft : side.photoRight) && await page.locator("#" + id + " .sidehead #" + id + "-title").count() === 1, JSON.stringify([sp, side]));
+    }
+    check("footer names the photographers", /Photos on Unsplash by Arturo Esparza, Hans Reniers, Arseny Togulev, Road Trip with Raj, Aron Visuals, Lee Robinson, Jen P\., Marius Dumitrascu and Álvaro Serrano\./.test(await page.locator(".footer__credit").innerText()));
     // the scanner scene in the top margin of ‘what to expect’ (wide screens only), ending above the section head
     const scenes = await page.evaluate(() => [["what-to-expect", "hospital-imaging.svg"]].map(([id, file]) => {
       const sec = document.getElementById(id), cs = getComputedStyle(sec, "::after");
@@ -298,6 +310,32 @@ const flat = (s) => s.replace(/\n/g, " / ");
       await page.close();
     }
   }
+  // ---------- the policy pages: a framed photo beside the title on wide screens, none on a phone ----------
+  const narrow = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  for (const pg of ["rights.html", "complaints.html", "privacy.html", "share.html"]) {
+    const { page } = await openPage(desktop, pg);
+    await page.waitForFunction(() => { const i = document.querySelector(".sp-hero__media img"); return !!i && i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
+    const r = await page.evaluate(() => {
+      const v = document.querySelector(".sp-hero__media"), img = v && v.querySelector("img"), lab = v && v.querySelector(".photo-label");
+      if (!v) return null;
+      const pic = v.querySelector("picture").getBoundingClientRect(), over = [];
+      document.querySelectorAll(".sp-hero h1, .sp-hero p, .sp-hero a, .sp-hero li, .sp-hero button").forEach((e) => {
+        if (v.contains(e) || !e.textContent.trim()) return;
+        const b = e.getBoundingClientRect();
+        if (b.right > pic.left && b.left < pic.right && b.bottom > pic.top && b.top < pic.bottom) over.push(e.tagName + ":" + e.textContent.trim().slice(0, 30));
+      });
+      const hills = parseFloat(getComputedStyle(document.querySelector(".sp-hero"), "::before").height), band = document.querySelector(".sp-hero").getBoundingClientRect();
+      return { alt: img.getAttribute("alt"), hidden: v.getAttribute("aria-hidden"), loaded: img.complete && img.naturalWidth > 0, src: img.currentSrc.split("/").pop(),
+        label: lab ? lab.textContent.trim() : "", over: over, clearOfHills: pic.bottom <= band.bottom - hills };
+    });
+    check(pg + ": a framed photo beside the title (decorative, loaded, labelled, no text over it, above the hills)",
+      !!r && r.alt === "" && r.hidden === "true" && r.loaded && /^pen-paper-/.test(r.src) && r.label === "Illustrative photo" && !r.over.length && r.clearOfHills, JSON.stringify(r));
+    await page.close();
+    const m = await openPage(narrow, pg);
+    check(pg + ": no photo in the title band on a phone", !(await m.page.locator(".sp-hero__media").isVisible()));
+    await m.page.close();
+  }
+  await narrow.close();
 
   // ---------- the Chinese form writes a Chinese message ----------
   {
@@ -309,8 +347,9 @@ const flat = (s) => s.replace(/\n/g, " / ");
       await page.locator("#hospitals .hcard__strengths").count() === 7);
     check("中文: ‘With you’ has its title and six moments", (await page.locator("#with-you-title").innerText()).trim() === "每一步，您都不是一个人" &&
       await page.locator("#with-you .moment").count() === 6);
-    check("中文: every photo is labelled 示意图", (await page.locator(".photo-label").allInnerTexts()).map((t) => t.trim()).join("|") === "示意图|示意图|示意图");
-    check("中文: footer names the photographers", /照片：Arturo Esparza、Hans Reniers、Arseny Togulev，来自 Unsplash。/.test(await page.locator(".footer__credit").innerText()));
+    const zhLabels = (await page.locator(".photo-label").allInnerTexts()).map((t) => t.trim());
+    check("中文: every photo is labelled 示意图 (8 photos)", zhLabels.length === 8 && zhLabels.every((t) => t === "示意图"), zhLabels.join("|"));
+    check("中文: footer names the photographers", /照片：Arturo Esparza、Hans Reniers、Arseny Togulev、Road Trip with Raj、Aron Visuals、Lee Robinson、Jen P\.、Marius Dumitrascu、Álvaro Serrano，来自 Unsplash。/.test(await page.locator(".footer__credit").innerText()));
     const ver = await page.locator(".verify").innerText();
     check("中文: the ‘verify first’ card is all in Chinese (apart from the [TO BE FILLED] markers)",
       /注册地/.test(ver) && /无需注册/.test(ver) && !/registered in|Available now|Our complaints procedure|Our staff standards/.test(ver), ver.slice(0, 120));

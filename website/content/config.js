@@ -42,7 +42,9 @@ window.MB_CONFIG = {
 
   // Photos (README, section 8): real photographs from Unsplash, free for commercial use under the Unsplash License,
   // with no people in them. The hero photo fills the right of the first screen and fades into the teal; two sections
-  // ("experience" and "treatments") open with a heading on teal beside a photo. No text is ever laid over a photo.
+  // ("experience" and "treatments") open with a heading on teal beside a photo; five more ("why China", "waiting",
+  // "journey", "family", "going home") have a framed photo beside the heading, and the four policy pages one beside
+  // their title (wide screens only). No text is ever laid over a photo.
   // Every photo is labelled "Illustrative photo" / "示意图" (hero.photoLabel, ui.photoLabel), and the photographers
   // are named in the footer (footer.photoCredit: change it when you change a photo). source and licence are a record
   // only, never shown; the launch check needs both. A photo with people in it needs a model release for each person.
@@ -69,6 +71,43 @@ window.MB_CONFIG = {
       webp: "assets/img/photos/operating-room-800.webp 800w, assets/img/photos/operating-room-1280.webp 1280w, assets/img/photos/operating-room-1800.webp 1800w",
       source: "Photo by Arseny Togulev on Unsplash (unsplash.com/photos/DE6rYp1nAho), downloaded 4 December 2026. Colour-graded by us",
       licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. An empty operating room: no people, no brand names, no hospital named"
+    },
+    // framed photos beside the heading, on the section's own light background (app.js sectionOpenSide)
+    whyChina: {
+      src: "assets/img/photos/shanghai-skyline-960.jpg",
+      webp: "assets/img/photos/shanghai-skyline-640.webp 640w, assets/img/photos/shanghai-skyline-960.webp 960w, assets/img/photos/shanghai-skyline-1280.webp 1280w",
+      source: "Photo by Road Trip with Raj on Unsplash (unsplash.com/photos/py8eyAh9J3A), downloaded 4 December 2026. Cropped (no shop or bank signs left in the frame) and colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. The Lujiazui skyline in Shanghai from the air: no people, no readable signs or brand names. Well-known buildings are in it; see PRELAUNCH_CHECKLIST (photos) for the question to the lawyer"
+    },
+    waiting: {
+      src: "assets/img/photos/hourglass-960.jpg",
+      webp: "assets/img/photos/hourglass-640.webp 640w, assets/img/photos/hourglass-960.webp 960w, assets/img/photos/hourglass-1280.webp 1280w",
+      source: "Photo by Aron Visuals on Unsplash (unsplash.com/photos/BXOXnQ26B7o), downloaded 4 December 2026. Colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. An hourglass on pebbles: no people, no brand names"
+    },
+    journey: {
+      src: "assets/img/photos/wing-clouds-960.jpg",
+      webp: "assets/img/photos/wing-clouds-640.webp 640w, assets/img/photos/wing-clouds-960.webp 960w, assets/img/photos/wing-clouds-1280.webp 1280w",
+      source: "Photo by Lee Robinson on Unsplash (unsplash.com/photos/PJlkDMPtFEE), downloaded 4 December 2026. Colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. An aircraft wing above the clouds: no people, no airline name, no registration or other readable marking"
+    },
+    family: {
+      src: "assets/img/photos/tea-at-home-960.jpg",
+      webp: "assets/img/photos/tea-at-home-640.webp 640w, assets/img/photos/tea-at-home-960.webp 960w, assets/img/photos/tea-at-home-1280.webp 1280w",
+      source: "Photo by Jen P. on Unsplash (unsplash.com/photos/_7FriM3D0iw), downloaded 4 December 2026. Cropped and colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. A cup of tea on a bed at home: no people, no brand names, nothing written"
+    },
+    goingHome: {
+      src: "assets/img/photos/landing-dusk-960.jpg",
+      webp: "assets/img/photos/landing-dusk-640.webp 640w, assets/img/photos/landing-dusk-960.webp 960w, assets/img/photos/landing-dusk-1280.webp 1280w",
+      source: "Photo by Marius Dumitrascu on Unsplash (unsplash.com/photos/ZEU3HxtaZJI), downloaded 4 December 2026. Cropped from a portrait original and colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. An aircraft landing over water at dusk, seen from far away: no people, no airline name or readable marking"
+    },
+    subPages: {
+      src: "assets/img/photos/pen-paper-960.jpg",
+      webp: "assets/img/photos/pen-paper-640.webp 640w, assets/img/photos/pen-paper-960.webp 960w, assets/img/photos/pen-paper-1280.webp 1280w",
+      source: "Photo by Álvaro Serrano on Unsplash (unsplash.com/photos/hjwKMkehBco), downloaded 4 December 2026. Cropped (no handwriting or maker's mark left in the frame) and colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. A fountain pen on writing paper: no people, no brand names, nothing written. Shown beside the title of the rights, complaints, privacy and sharing pages, on wide screens only"
     }
   },
 
