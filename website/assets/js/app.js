@@ -579,9 +579,14 @@
   // Home page sections
   // ---------------------------------------------------------------------------
   // Optional illustrative photo (config.js heroPhoto): framed beside the headline, decorative (empty alt), always labelled.
+  // Without a photo the same frame holds our own line drawing of a laboratory bench: instruments only, no people, and
+  // plainly a drawing, so it carries no label (README, section 8).
   function renderHeroPhoto() {
     var src = cfg("heroPhoto.src"), webp = cfg("heroPhoto.webp");
-    if (blank(src)) return "";
+    if (blank(src)) {
+      return '<div class="hero__visual hero__visual--art" aria-hidden="true"><picture>' +
+        '<img src="assets/img/hero/hero-scene.svg" alt="" width="1200" height="900" decoding="async" fetchpriority="high"></picture></div>';
+    }
     var sizes = "(min-width: 1240px) 548px, (min-width: 980px) 45vw, calc(100vw - 32px)";
     return '<div class="hero__visual" aria-hidden="true"><picture>' +
       (blank(webp) ? "" : '<source type="image/webp" srcset="' + esc(webp) + '" sizes="' + sizes + '">') +
@@ -786,7 +791,7 @@
       return '<article class="card"><div class="card__icon">' + icon(m.icon) + "</div>" +
         '<h3 class="card__title">' + fmt(m.title) + "</h3><p>" + fmt(m.text) + "</p></article>";
     }).join("") + "</div>";
-    return sectionOpen("experience", "section--paper deco deco--hills", s.eyebrow, s.title, s.intro) +
+    return sectionOpen("experience", "section--paper deco deco--hills deco--lab", s.eyebrow, s.title, s.intro) +
       items + '<h3 class="subhead">' + fmt(s.moreTitle) + "</h3>" + more + sectionClose;
   }
 
@@ -922,7 +927,7 @@
       if (b.after) inner += '<p class="card__note">' + fmt(b.after) + "</p>";
       return '<article class="card">' + inner + "</article>";
     }).join("");
-    return sectionOpen("what-to-expect", "section--white", X.eyebrow, X.title, X.intro) +
+    return sectionOpen("what-to-expect", "section--white deco deco--imaging", X.eyebrow, X.title, X.intro) +
       '<div class="grid grid--2 expect">' + blocks +
       (blank(X.photoSrc)
         ? '<figure class="photo-ph">' + icon("camera") + "<figcaption>" + fmt(X.photo) + "</figcaption></figure>"

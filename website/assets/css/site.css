@@ -352,6 +352,10 @@ main:focus { outline: none; }
 /* "Illustrative photo": a quiet caption under the frame, kept as small and muted as the site's floor allows
    (16px, AA contrast) — a label nobody can read doesn't disclose anything (README, section 8). */
 .hero__photo-label { margin: 8px 6px 0 0; color: #a3bfb8; font-size: 1rem; line-height: 1.4; letter-spacing: .02em; text-align: right; }
+/* no photo: our own drawing of a laboratory bench in the same frame. Its key objects sit in the middle band, so the
+   wide 16:9 crop used on phones and tablets keeps all of them */
+.hero__visual--art img { object-position: 50% 50%; }
+@media (max-width: 639px) { .hero__visual--art img { aspect-ratio: 16 / 9; } }
 /* phones and tablets: the photo comes first, so it is on the first screen */
 @media (max-width: 979px) {
   .hero--photo { padding-top: 24px; }
@@ -359,6 +363,7 @@ main:focus { outline: none; }
 }
 @media (min-width: 640px) and (max-width: 979px) {
   .hero--photo .hero__visual img { aspect-ratio: 16 / 9; object-position: 50% 12%; }
+  .hero--photo .hero__visual--art img { object-position: 50% 50%; }
 }
 @media (min-width: 980px) {
   .hero--photo .hero__grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); column-gap: 64px; row-gap: 56px; }
@@ -1070,6 +1075,14 @@ body.modal-open { overflow: hidden; }
 .deco--ginkgo::after { top: -46px; right: 2%; width: 200px; height: 164px; background-image: url("../img/decor/ginkgo.svg"); opacity: .8; }
 /* the full moon (family reunion) sits in the empty last cell of the family cards */
 .deco--moon::after { bottom: 150px; right: max(56px, calc((100% - 1240px) / 2 + 70px)); width: 300px; height: 214px; background-image: url("../img/decor/moon-clouds.svg"); }
+/* professional scenes, drawn in ink like a technical drawing: a laboratory bench where we describe clinical
+   experience, and a scanner with a patient monitor where we describe what a Chinese hospital is like. On wide screens
+   these two sections get a deeper top margin and the scene sits in it, right-aligned with the content: never behind or
+   beside text, whatever the language or the length of the title. Instruments only: no people, no crosses or badges */
+@media (min-width: 1024px) { .deco--lab, .deco--imaging { padding-top: 168px; } }
+.deco--lab::after, .deco--imaging::after { top: 28px; right: max(16px, calc((100% - 1240px) / 2 + 16px)); width: 302px; height: 124px; background-position: right bottom; }
+.deco--lab::after { background-image: url("../img/decor/lab-bench.svg"); opacity: .6; }
+.deco--imaging::after { background-image: url("../img/decor/hospital-imaging.svg"); opacity: .55; }
 
 /* sand-coloured karst hills along the lower edge of a sand section, dissolving into the white section below */
 .deco--hills::before { content: ""; position: absolute; z-index: -1; pointer-events: none; display: none; left: 0; right: 0; bottom: 0; height: clamp(70px, 10.6vw, 190px); background: url("../img/decor/hills-paper.svg") no-repeat right bottom / cover; }

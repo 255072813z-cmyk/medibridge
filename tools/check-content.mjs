@@ -378,6 +378,8 @@ if (!blank(HP.src)) {
     else if (/\bAI\b/i.test(String((CONFIG.heroPhoto || {}).source || "")) && !/\bAI\b/.test(get(C, "hero.photoLabel"))) err("[" + code + "] heroPhoto.source 写明照片是 AI 生成的，但 hero.photoLabel 没有说明——英文版写 “Illustrative image (AI-generated)”，中文版写“示意图（AI 生成）”");
   }
 }
+// 没有照片时，首屏显示我们自己画的线描插画（app.js 里写死的文件名）
+if (blank(HP.src) && !fs.existsSync(path.join(WEB, "assets/img/hero/hero-scene.svg"))) err("首屏没有照片时显示线描插画 website/assets/img/hero/hero-scene.svg，但这个文件不见了");
 for (const [code, C] of Object.entries(ALL)) {
   if (C && C.hero && "photoSrc" in C.hero) warn("[" + code + "] hero.photoSrc 已不再使用——首屏照片现在在 config.js 的 heroPhoto 里设置");
 }

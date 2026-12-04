@@ -170,14 +170,22 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("‘With you’ sits between ‘If you’re waiting’ and the safety section, with six moments",
       !!wy && wy.n === 6 && wy.heads === 6 && wy.prev === "if-youre-waiting" && wy.next === "right-for-you", JSON.stringify(wy));
     check("‘With you’: every moment links to a section on this page", !!wy && wy.ok, wy && wy.links);
-    // the illustrative-photo label: under the photo, never on it, and still readable
-    const label = await page.evaluate(() => {
-      const l = document.querySelector(".hero__photo-label"), pic = document.querySelector(".hero__visual picture");
-      if (!l || !pic) return null;
-      const lb = l.getBoundingClientRect(), pb = pic.getBoundingClientRect(), cs = getComputedStyle(l);
-      return { below: lb.top >= pb.bottom - 1, size: parseFloat(cs.fontSize), position: cs.position, text: l.textContent.trim() };
+    // the hero frame: no photo is configured, so it holds our own line drawing — decorative, and with no photo label
+    await page.waitForFunction(() => { const i = document.querySelector(".hero__visual img"); return !!i && i.complete; }, null, { timeout: 5000 }).catch(() => {});
+    const art = await page.evaluate(() => {
+      const v = document.querySelector(".hero__visual"), img = v && v.querySelector("img");
+      return v && { art: v.classList.contains("hero__visual--art"), src: img && img.getAttribute("src"), alt: img && img.getAttribute("alt"),
+        hidden: v.getAttribute("aria-hidden"), label: !!document.querySelector(".hero__photo-label"), loaded: !!img && img.naturalWidth > 0 };
     });
-    check("photo label sits under the photo, at 16px or more", !!label && label.below && label.size >= 16 && label.position === "static" && label.text === "Illustrative image (AI-generated)", JSON.stringify(label));
+    check("hero frame shows our line drawing (decorative, loaded, no photo label)", !!art && art.art && art.src === "assets/img/hero/hero-scene.svg" &&
+      art.alt === "" && art.hidden === "true" && !art.label && art.loaded, JSON.stringify(art));
+    // professional scenes in the top margin of two sections (wide screens only), ending above the section head
+    const scenes = await page.evaluate(() => [["experience", "lab-bench.svg"], ["what-to-expect", "hospital-imaging.svg"]].map(([id, file]) => {
+      const sec = document.getElementById(id), cs = getComputedStyle(sec, "::after");
+      const bottom = parseFloat(cs.top) + parseFloat(cs.height), head = sec.querySelector(".section__head").getBoundingClientRect().top - sec.getBoundingClientRect().top;
+      return id + ":" + (cs.backgroundImage.indexOf(file) !== -1 && cs.display === "block" && bottom <= head - 12 ? "ok" : cs.display + " " + cs.backgroundImage.slice(-40) + " ends " + bottom + ", head " + head);
+    }));
+    check("laboratory and hospital scenes are drawn in the top margin of ‘experience’ and ‘what to expect’, above the heading", scenes.every((x) => /:ok$/.test(x)), scenes.join(" | "));
 
     // form: what is asked, and what is required
     check("form is in three numbered groups", (await page.locator("#enquiry .enquiry__group-title").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim()).join(" | ") ===
@@ -277,7 +285,7 @@ const flat = (s) => s.replace(/\n/g, " / ");
       await page.locator("#hospitals .hcard__strengths").count() === 7);
     check("中文: ‘With you’ has its title and six moments", (await page.locator("#with-you-title").innerText()).trim() === "每一步，您都不是一个人" &&
       await page.locator("#with-you .moment").count() === 6);
-    check("中文: photo label reads 示意图（AI 生成）", (await page.locator(".hero__photo-label").innerText()).trim() === "示意图（AI 生成）");
+    check("中文: hero shows the line drawing, with no photo label", await page.locator(".hero__visual--art img").count() === 1 && await page.locator(".hero__photo-label").count() === 0);
     const ver = await page.locator(".verify").innerText();
     check("中文: the ‘verify first’ card is all in Chinese (apart from the [TO BE FILLED] markers)",
       /注册地/.test(ver) && /无需注册/.test(ver) && !/registered in|Available now|Our complaints procedure|Our staff standards/.test(ver), ver.slice(0, 120));

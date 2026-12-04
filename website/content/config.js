@@ -40,17 +40,18 @@ window.MB_CONFIG = {
     { code: "fr-FR", label: "Français", enabled: false }
   ],
 
-  // Illustrative photo at the top of the home page (README, section 8). It is shown in a frame beside the
-  // headline, always labelled "Illustrative photo" / "示意图". Leave src "" to show the drawn globe instead.
-  // Before launch, write down where it comes from and what the licence allows (the launch check needs both):
-  // a commercial licence that covers advertising a medical service, and model releases for everyone in it.
+  // Optional photo at the top of the home page (README, section 8). With src "" (as now), the frame beside the
+  // headline shows our own line drawing of a laboratory bench (assets/img/hero/hero-scene.svg): instruments only,
+  // plainly a drawing, so it needs no label. A photo goes in the same frame and is always labelled "Illustrative
+  // photo" / "示意图" (hero.photoLabel). Before launch, write down where it comes from and what the licence allows
+  // (the launch check needs both): a commercial licence that covers advertising a medical service, and model
+  // releases for everyone in it. The earlier AI-generated photo is kept outside the website folder; README section 8
+  // says how to put it back, with its "AI-generated" label.
   heroPhoto: {
-    src: "assets/img/hero/hero-1008.jpg",
-    webp: "assets/img/hero/hero-672.webp 672w, assets/img/hero/hero-1008.webp 1008w, assets/img/hero/hero-1344.webp 1344w",
-    // The client made this image with an AI tool and decided to keep it (3 December 2026), labelled as AI-generated
-    // (hero.photoLabel). Record only — neither line is shown on the page.
-    source: "AI-generated image, made by the site owner (owner\u2019s statement, 3 December 2026)",
-    licence: ""   // TO BE FILLED: which AI tool, and that its terms allow commercial use, including healthcare advertising
+    src: "",
+    webp: "",
+    source: "",   // record only, never shown: who took or made it
+    licence: ""   // record only, never shown: commercial licence and model releases
   },
 
   contact: {
