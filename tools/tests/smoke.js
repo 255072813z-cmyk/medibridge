@@ -85,22 +85,45 @@ const flat = (s) => s.replace(/\n/g, " / ");
       lastLink: Array.from(document.querySelectorAll(".site-nav > ul > li > a")).pop().getAttribute("href"),
       hero: Array.from(document.querySelectorAll(".hero a")).filter((a) => /#contact$/.test(a.getAttribute("href"))).length,
       primary: document.querySelector(".hero__actions .btn--primary").getAttribute("href"),
-      order: ["faq", "team", "contact"].map((id) => document.getElementById(id).getBoundingClientRect().top),
+      order: ["team", "faq", "your-choices", "contact"].map((id) => document.getElementById(id).getBoundingClientRect().top),
     }));
     check(tag + ": no assessment button in the header or the hero; the hero leads into the page; the menu ends with Contact",
-      early.header === 0 && early.headerBtn === 0 && early.hero === 0 && early.primary === "#if-youre-waiting" && early.lastLink === "#contact", JSON.stringify(early));
-    check(tag + ": the assessment form comes after the questions and the team", early.order[0] < early.order[1] && early.order[1] < early.order[2], early.order.join(" < "));
+      early.header === 0 && early.headerBtn === 0 && early.hero === 0 && early.primary === "#about" && early.lastLink === "#contact", JSON.stringify(early));
+    check(tag + ": the assessment form comes last: after the team, the questions and the choices",
+      early.order.every((t, i) => i === 0 || t > early.order[i - 1]), early.order.join(" < "));
     const dockAt = async (id) => {
       await page.evaluate((id) => document.getElementById(id).scrollIntoView({ behavior: "instant", block: "start" }), id);
       await page.waitForTimeout(450);
       return page.evaluate(() => { const d = document.querySelector("[data-dock]"); return !d.classList.contains("dock--hidden") && getComputedStyle(d).visibility !== "hidden"; });
     };
     const seen = {};
-    for (const id of ["if-youre-waiting", "costs", "hospitals", "how-it-works", "going-home", "faq", "team", "contact"]) seen[id] = await dockAt(id);
+    for (const id of ["if-youre-waiting", "about", "hospitals", "team", "how-it-works", "concerns", "costs", "faq", "your-choices", "contact"]) seen[id] = await dockAt(id);
     check(tag + ": the floating assessment button stays out of the way until the questions section, and steps aside at the form",
-      !seen["if-youre-waiting"] && !seen.costs && !seen.hospitals && !seen["how-it-works"] && !seen["going-home"] && seen.faq && seen.team && !seen.contact, JSON.stringify(seen));
+      ["if-youre-waiting", "about", "hospitals", "team", "how-it-works", "concerns", "costs"].every((id) => !seen[id]) && seen.faq && seen["your-choices"] && !seen.contact,
+      JSON.stringify(seen));
     await page.close();
     if (ctx !== desktop) await ctx.close();
+  }
+
+  // ---------- the seven-item navigation stays on one line at every desktop width, in both languages ----------
+  for (const lang of ["", "?lang=zh-CN"]) {
+    const { page } = await openPage(desktop, "index.html" + lang);
+    const bad = [];
+    for (const w of [1040, 1100, 1180, 1200, 1280, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const r = await page.evaluate(() => {
+        const links = Array.from(document.querySelectorAll("#site-nav li a")).filter((a) => a.offsetParent);
+        const brand = document.querySelector(".brand").getBoundingClientRect();
+        return { n: links.length, rows: new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))).size,
+          clear: links.every((a) => a.getBoundingClientRect().left > brand.right && a.getBoundingClientRect().right <= innerWidth) };
+      });
+      if (r.n !== 7 || r.rows !== 1 || !r.clear) bad.push(w + ":" + JSON.stringify(r));
+    }
+    await page.setViewportSize({ width: 1020, height: 900 });
+    const toggle = await page.locator(".nav-toggle").isVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    check("navigation" + (lang ? " [中文]" : "") + ": seven links on one line from 1040px; the menu button below that", bad.length === 0 && toggle, bad.join(" "));
+    await page.close();
   }
 
   // ---------- home page behaviour ----------
@@ -123,7 +146,7 @@ const flat = (s) => s.replace(/\n/g, " / ");
     await page.keyboard.press("ArrowRight");
     check("arrow key moves to the next FAQ tab", await page.locator("#faq-tab-life").getAttribute("aria-selected") === "true");
     // modal
-    const opener = page.locator(".soft__link[data-open-sample]");
+    const opener = page.locator("#your-choices [data-open-sample]");
     await opener.click();
     check("sample modal opens", await page.locator("#sample").isVisible());
     const budget = await page.locator("#sample-panel-estimate").innerText();
@@ -186,7 +209,7 @@ const flat = (s) => s.replace(/\n/g, " / ");
       match: Array.from(document.querySelectorAll("#hospitals .city.is-match")).map((t) => t.dataset.city).join("|")
     }));
     check("chooser: southern China points to Shenzhen and Guangzhou, and opens Shenzhen", pick2.sel === "shenzhen" && pick2.match === "guangzhou|shenzhen", JSON.stringify(pick2));
-    // “With you”: six moments right after “If you’re waiting”, each linking to a section on this page
+    // “With you”: six moments closing “why us”, right before the steps, each linking to a section on this page
     const wy = await page.evaluate(() => {
       const s = document.getElementById("with-you");
       if (!s) return null;
@@ -195,8 +218,62 @@ const flat = (s) => s.replace(/\n/g, " / ");
         n: s.querySelectorAll("ol.moments > li.moment").length, heads: s.querySelectorAll(".moment h3.moment__title").length,
         links: links.join(" "), ok: links.length === 6 && links.every((h) => h.charAt(0) === "#" && !!document.getElementById(h.slice(1))) };
     });
-    check("‘With you’ sits between ‘If you’re waiting’ and the safety section, with six moments",
-      !!wy && wy.n === 6 && wy.heads === 6 && wy.prev === "if-youre-waiting" && wy.next === "right-for-you", JSON.stringify(wy));
+    check("‘With you’ closes ‘why us’ (after the team) and leads into the steps, with six moments",
+      !!wy && wy.n === 6 && wy.heads === 6 && wy.prev === "team" && wy.next === "how-it-works", JSON.stringify(wy));
+    // eight stages: get to know us, our service, why China, why us, the whole experience, your worries, the costs —
+    // and only then the reader's own choice and the form (internal/INFORMATION_ARCHITECTURE.md)
+    const flow = await page.evaluate(() => {
+      const ids = Array.from(document.querySelectorAll("main > section[id]")).map((x) => x.id);
+      const ch = document.getElementById("your-choices");
+      const cards = Array.from(ch.querySelectorAll("a.choose__link")).map((a) => {
+        const h = a.getAttribute("href"), pur = a.getAttribute("data-purpose");
+        return { h, ok: pur ? h === "#contact" && !!document.querySelector('#f-purpose option[value="' + pur + '"]') : /^share\.html/.test(h) };
+      });
+      const more = Array.from(ch.querySelectorAll(".choose__more-list a")).map((a) => a.getAttribute("href") + (a.hasAttribute("data-open-sample") ? "+sample" : "") + (a.hasAttribute("data-action") ? "+meet" : ""));
+      return { ids: ids.join(" "), cards, more: more.join(" "), heroLinks: document.querySelectorAll(".hero__main a").length,
+        hero: document.querySelector(".hero__main a").getAttribute("href") };
+    });
+    check("eight stages, in order: who we are, our service, why China, why us, the experience, worries, costs, then the choice and the form",
+      flow.ids === "if-youre-waiting about services on-your-own why-china waiting experience hospitals treatments right-for-you why-us team with-you how-it-works journey what-to-expect going-home concerns family if-things-go-wrong your-rights costs money packages faq your-choices contact sources", flow.ids);
+    check("the choices: five, each opening the one-page summary or filling in the form's first question",
+      flow.cards.length === 5 && flow.cards.every((l) => l.ok), JSON.stringify(flow.cards));
+    check("…and three ways to look first: the sample estimate, the questions, a video call", flow.more === "#sample+sample #faq #contact+meet", flow.more);
+    check("the hero offers one way in, to ‘About us’", flow.heroLinks === 1 && flow.hero === "#about", JSON.stringify(flow));
+    // the new sections, in full
+    const st = await page.evaluate(() => {
+      const n = (sel) => document.querySelectorAll(sel).length;
+      const resolves = (h) => h.charAt(0) === "#" ? !!document.getElementById(h.slice(1)) : /^(rights|complaints|privacy|share)\.html(#[\w-]+)?$/.test(h);
+      const worryLinks = Array.from(document.querySelectorAll("#concerns .worry__more")).map((a) => a.getAttribute("href"));
+      const whyLinks = Array.from(document.querySelectorAll("#why-us .why-card__more a")).map((a) => a.getAttribute("href"));
+      const steps = Array.from(document.querySelectorAll("#how-it-works li.step")).map((li) => li.querySelectorAll(".step__role").length);
+      return { problems: n("#about .problem"), values: n("#about .value"), mission: n("#about .mission"),
+        cols: n("#services .scope__col"), notCol: n("#services .scope__col--not"),
+        rows: n("#on-your-own .matrix__row"), cells: n("#on-your-own .matrix__cell"), same: n("#on-your-own .same li"),
+        why: n("#why-us .why-card"), whyOk: whyLinks.length === 6 && whyLinks.every(resolves), track: !!document.querySelector("#why-us .tbf"),
+        worries: n("#concerns .worry"), worryOk: worryLinks.length === 10 && worryLinks.every(resolves),
+        steps: steps.length, roles: steps.every((k) => k >= 2), parts: n("#money .matrix--parts .matrix__row") };
+    });
+    check("‘Who we are’: five problems, our purpose, five principles", st.problems === 5 && st.mission === 1 && st.values === 5, JSON.stringify(st));
+    check("‘What we do’: what we do, what we arrange, what isn't ours to do", st.cols === 3 && st.notCol === 1, JSON.stringify(st));
+    check("‘On your own, or with us?’: seven rows, two answers each, and three things that don't change", st.rows === 7 && st.cells === 14 && st.same === 3, JSON.stringify(st));
+    check("‘Why us’: six cards, each linking to its evidence; the experience card waits for real numbers", st.why === 6 && st.whyOk && st.track, JSON.stringify(st));
+    check("‘Your worries’: ten answers, each linking to the detail", st.worries === 10 && st.worryOk, JSON.stringify(st));
+    check("ten steps, each saying who does what", st.steps === 10 && st.roles, JSON.stringify(st));
+    check("the five parts of the cost", st.parts === 5, JSON.stringify(st));
+    // a comparison is a table on wide screens: the column names show once, the per-cell labels are for screen readers
+    const mx = await page.evaluate(() => ({ head: getComputedStyle(document.querySelector("#on-your-own .matrix__head")).display,
+      label: document.querySelector("#on-your-own .matrix__label").getBoundingClientRect().width }));
+    check("comparison: column names shown once on wide screens", mx.head === "grid" && mx.label <= 1, JSON.stringify(mx));
+    // a choice fills in the form's first question and goes to the form; nothing is sent
+    await page.locator('#your-choices [data-purpose="hospital"]').click();
+    // the page scrolls smoothly; wait for it to arrive
+    await page.waitForFunction(() => Math.abs(document.getElementById("enquiry").getBoundingClientRect().top) < 300, null, { timeout: 4000 }).catch(() => {});
+    const pur = await page.evaluate(() => ({ v: document.getElementById("f-purpose").value, note: !document.querySelector("[data-purpose-note]").hidden,
+      formTop: Math.round(document.getElementById("enquiry").getBoundingClientRect().top) }));
+    check("a choice fills in ‘What would you like us to help with first?’ and takes the reader to the form",
+      pur.v === "hospital" && pur.note && pur.formTop >= -2 && pur.formTop < 300, JSON.stringify(pur));
+    await page.locator("[data-reset-form]").evaluate((b) => b.click());
+    check("starting again clears the note", await page.locator("[data-purpose-note]").isHidden());
     check("‘With you’: every moment links to a section on this page", !!wy && wy.ok, wy && wy.links);
     // real photos (config.js heroPhoto, sectionPhotos): decorative, loaded, labelled, and never behind any text.
     // The hero photo runs to the right edge of the window; the text column beside it stays on solid teal.
@@ -261,7 +338,7 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("planned stay options", (await optionTexts(page, "f-stay")).join("|") === "Up to 1 week|1–2 weeks|2–4 weeks|More than 1 month");
     check("six services to choose from, with the 'requests, not bookings' note",
       (await boxTexts(page, "services")).length === 6 && /requests, not bookings/.test(await page.locator("#f-services .field__note").innerText()));
-    check("the four new questions are optional and say so", await page.evaluate(() => ["language", "destination", "stay"].every((k) => {
+    check("the optional questions say so", await page.evaluate(() => ["purpose", "language", "records", "destination", "stay", "budget"].every((k) => {
       const s = document.getElementById("f-" + k);
       return !s.required && /\(optional\)$/.test(document.querySelector('label[for="f-' + k + '"]').textContent.trim());
     })) && /\(optional\)$/.test((await page.locator("#f-services legend").innerText()).trim()));
@@ -285,6 +362,9 @@ const flat = (s) => s.replace(/\n/g, " / ");
     await page.selectOption("#f-language", "de");
     await page.selectOption("#f-destination", "chengdu");
     await page.selectOption("#f-stay", "2-4w");
+    await page.selectOption("#f-purpose", "hospital");
+    await page.selectOption("#f-records", "some");
+    await page.selectOption("#f-budget", "10k-30k");
     await page.locator('input[name="services"][value="airport"]').check();
     await page.locator('input[name="services"][value="visa-letter"]').check();
     await page.locator('input[name="prefs"][value="vegetarian"]').check();
@@ -298,8 +378,11 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("summary includes language, city, planned stay and services (as requests)",
       /Preferred language: Deutsch/.test(summary) && /Preferred city in China: Chengdu/.test(summary) && /Planned stay: 2–4 weeks/.test(summary) &&
       /Services I’d like: Airport pick-up, Help with the visa invitation letter/.test(summary) && /confirm which of these services you can arrange/.test(summary), flat(summary));
-    const order = ["I live in", "Preferred language", "I’d like help with", "Preferred city", "I’m hoping to travel", "Planned stay", "Party size",
-      "Travelling with me", "Services I’d like", "Preferences", "Please reply by"].map((k) => summary.indexOf("• " + k));
+    check("summary includes what to help with first, which records (roughly) and a rough budget",
+      /I’d like help first with: Which hospital might suit me/.test(summary) && /Medical records I have: Some records/.test(summary) &&
+      /Rough budget \(pounds or euros\): 10,000–30,000/.test(summary), flat(summary));
+    const order = ["I’d like help first with", "I live in", "Preferred language", "I’d like help with", "Medical records I have", "Preferred city",
+      "I’m hoping to travel", "Planned stay", "Rough budget", "Party size", "Travelling with me", "Services I’d like", "Preferences", "Please reply by"].map((k) => summary.indexOf("• " + k));
     check("summary lines come in a sensible order", order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), order.join(","));
     check("preferences carry the 'wishes, not promises' note", /wishes, not services/.test(await page.locator("#f-prefs .field__note").innerText()));
     await page.selectOption("#f-party", "1");
@@ -317,7 +400,7 @@ const flat = (s) => s.replace(/\n/g, " / ");
     await page.locator("#enquiry button[type=submit]").click();
     const minimal = await page.locator("#enquiry-text").inputValue();
     check("optional questions left blank are left out of the message",
-      /I live in: France/.test(minimal) && !/Preferred language|Preferred city|Planned stay|Services I’d like|Preferences|these services/.test(minimal), flat(minimal));
+      /I live in: France/.test(minimal) && !/help first|records I have|Rough budget|Preferred language|Preferred city|Planned stay|Services I’d like|Preferences|these services/.test(minimal), flat(minimal));
     const warn = await page.locator("#enquiry .warn").innerText();
     check("form shows 'Do not enter sensitive medical records here'", warn.includes("Do not enter sensitive medical records here"));
     // rights band

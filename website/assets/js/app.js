@@ -183,6 +183,7 @@
     liabilityInsurance: { path: "company.liabilityInsurance", hint: "insurer and cover" },
     complaintsContact: { path: "company.complaintsContact", hint: "complaints contact" },
     dataProtectionContact: { path: "company.dataProtectionContact", hint: "data protection contact" },
+    trackRecord: { path: "company.trackRecord", hint: "patients helped, from which countries, counted on which date" },
     sourcesReviewed: { path: "sourcesLastReviewed", hint: "date" },
     siteUrl: { path: "siteUrl", hint: "website address" },
     ratesAsOf: { path: "exchangeRates.asOf", hint: "date" },
@@ -637,14 +638,7 @@
       '<p class="hero__lead">' + fmt(h.lead) + "</p>" +
       '<div class="hero__actions">' +
       '<a class="btn btn--primary btn--lg" href="' + esc(h.primary.href) + '">' + fmt(h.primary.label) + icon("arrow") + "</a>" +
-      '<a class="btn btn--secondary btn--lg" href="' + esc(h.secondary.href) + '">' + fmt(h.secondary.label) + "</a>" +
       "</div>" +
-      '<div class="soft"><p class="soft__title">' + fmt(h.softTitle) + '</p><ul class="soft__list">' +
-      '<li><a class="soft__link" href="#sample" data-open-sample="estimate">' + icon("file") +
-      "<span><strong>" + fmt(h.softSample.label) + '</strong><span class="soft__note">' + fmt(h.softSample.note) + "</span></span></a></li>" +
-      '<li><a class="soft__link" href="' + esc(h.softPlan.href) + '">' + icon("plane") +
-      "<span><strong>" + fmt(h.softPlan.label) + '</strong><span class="soft__note">' + fmt(h.softPlan.note) + "</span></span></a></li>" +
-      "</ul></div>" +
       "</div>" +
       photo +
       '<div class="hero__panel">' +
@@ -662,14 +656,114 @@
 
   function renderEmpathy() {
     var e = C.empathy;
-    return '<section id="if-youre-waiting" class="section section--white empathy deco deco--ginkgo" aria-labelledby="empathy-title"><div class="container empathy__grid">' +
+    return '<section id="if-youre-waiting" class="section section--white empathy deco deco--ginkgo" aria-labelledby="empathy-title"><div class="container">' +
       '<div class="empathy__text"><h2 id="empathy-title" class="section__title">' + fmt(e.title) + "</h2>" +
       paras(e.paragraphs, "empathy__p") + "</div>" +
-      '<div class="empathy__quick"><h3 class="quick__title">' + fmt(e.quickTitle) + "</h3>" +
-      '<ul class="quick">' + e.quick.map(function (q) {
-        return '<li><a class="quick__link" href="' + esc(q.href) + '"><span>' + fmt(q.label) + "</span>" + icon("arrow") + "</a></li>";
-      }).join("") + "</ul></div>" +
       "</div></section>";
+  }
+
+  // Links that end a section ("what we actually do →"), each with an arrow that stays with its last word.
+  function moreLinks(items) {
+    if (!items || !items.length) return "";
+    return '<p class="more-links">' + items.map(function (m) {
+      return '<a class="arrow-link" href="' + esc(m.href) + '">' + keepArrow(m.label) + "</a>";
+    }).join("") + "</p>";
+  }
+
+  // A comparison: a table on wide screens, labelled blocks on phones. Each row has a heading (the first key); each
+  // cell carries its column name, visible on phones and kept for screen readers on wide screens, where the column
+  // names are shown once above the rows instead.
+  function matrix(cls, head, keys, rows, level) {
+    var h = "h" + (level || 3);
+    return '<div class="matrix ' + cls + '"><div class="matrix__head" aria-hidden="true">' +
+      keys.map(function (k) { return '<p class="matrix__col matrix__col--' + k + '">' + fmt(head[k]) + "</p>"; }).join("") + "</div>" +
+      '<ul class="matrix__rows">' + rows.map(function (r) {
+        return '<li class="matrix__row"><' + h + ' class="matrix__topic">' + fmt(r[keys[0]]) + "</" + h + ">" +
+          keys.slice(1).map(function (k) {
+            return '<div class="matrix__cell matrix__cell--' + k + '"><p class="matrix__label">' + fmt(head[k]) + "</p><p>" + fmt(r[k]) + "</p></div>";
+          }).join("") + "</li>";
+      }).join("") + "</ul></div>";
+  }
+
+  // Stage 1 — "Who we are, and why we do this": what we are (and are not), the problems we exist to solve, our purpose
+  // in one sentence, and the five principles we work by.
+  function renderAbout() {
+    var A = C.about;
+    if (!A) return "";
+    var problems = '<h3 class="subhead about__sub">' + fmt(A.problemsTitle) + "</h3>" + '<p class="about__lead">' + fmt(A.problemsIntro) + "</p>" +
+      '<ul class="problems">' + A.problems.map(function (p) {
+        return '<li class="problem">' + icon(p.icon, "problem__icon") + '<h4 class="problem__title">' + fmt(p.title) + "</h4><p>" + fmt(p.text) + "</p></li>";
+      }).join("") + "</ul>" + '<p class="about__closing">' + fmt(A.problemsClosing) + "</p>";
+    var mission = '<div class="mission"><h3 class="mission__label">' + fmt(A.missionTitle) + '</h3><p class="mission__text">' + fmt(A.mission) + "</p></div>";
+    var values = '<h3 class="subhead about__sub">' + fmt(A.valuesTitle) + '</h3><dl class="values">' + A.values.map(function (v) {
+      return '<div class="value"><dt class="value__title">' + fmt(v.title) + "</dt><dd>" + fmt(v.text) + "</dd></div>";
+    }).join("") + "</dl>";
+    return sectionOpen("about", "section--paper", A.eyebrow, A.title, A.intro) + problems + mission + values + moreLinks(A.more) + sectionClose;
+  }
+
+  // Stage 2 — what we do ourselves, what we arrange (provided or decided by others), and what we never do.
+  function renderServices() {
+    var V = C.services;
+    if (!V) return "";
+    var cols = '<div class="scope">' + V.columns.map(function (c) {
+      return '<article class="scope__col scope__col--' + esc(c.id) + '"><div class="scope__head">' + icon(c.icon, "scope__icon") +
+        '<h3 class="scope__title">' + fmt(c.title) + "</h3></div>" + list(c.items, "list list--dots scope__list") + "</article>";
+    }).join("") + "</div>";
+    return sectionOpen("services", "section--white", V.eyebrow, V.title, V.intro) + cols +
+      '<p class="scope__note">' + icon("info") + "<span>" + fmt(V.note) + "</span></p>" + moreLinks(V.more) + sectionClose;
+  }
+
+  // Stage 2 — "You can go on your own": the honest difference, what doesn't change either way, and what it costs.
+  function renderOnYourOwn() {
+    var O = C.onYourOwn;
+    if (!O) return "";
+    var same = '<div class="same"><h3 class="same__title">' + fmt(O.sameTitle) + "</h3>" + list(O.same, "list list--check", "check") + "</div>";
+    return sectionOpen("on-your-own", "section--paper", O.eyebrow, O.title, O.intro) +
+      matrix("matrix--compare", O.head, ["topic", "alone", "withUs"], O.rows, 3) +
+      '<div class="compare-foot">' + same + '<p class="compare-foot__cost">' + icon("tag") + "<span>" + fmt(O.costNote) + "</span></p></div>" + sectionClose;
+  }
+
+  // Stage 4 — "Why us": what we actually have and the rules we keep, each with something the reader can check.
+  function renderWhyUs() {
+    var W = C.whyUs;
+    if (!W) return "";
+    var cards = W.cards.map(function (c) {
+      return '<article class="card why-card"><div class="card__icon">' + icon(c.icon) + '</div><h3 class="card__title">' + fmt(c.title) + "</h3><p>" + fmt(c.text) + "</p>" +
+        (c.more ? '<p class="why-card__more"><a class="arrow-link" href="' + esc(c.more.href) + '">' + keepArrow(c.more.label) + "</a></p>" : "") + "</article>";
+    }).join("");
+    return sectionOpen("why-us", "section--paper", W.eyebrow, W.title, W.intro) + '<div class="grid grid--3 why-grid">' + cards + "</div>" +
+      '<p class="why-verify">' + icon("check") + "<span>" + fmt(W.verify) + "</span></p>" + sectionClose;
+  }
+
+  // Stage 6 — the ten worries patients raise most often, each answered plainly, each linking to the detail.
+  function renderConcerns() {
+    var K = C.concerns;
+    if (!K) return "";
+    var items = '<ol class="worries">' + K.items.map(function (w, i) {
+      return '<li class="worry"><h3 class="worry__q"><span class="worry__num" aria-hidden="true">' + (i < 9 ? "0" : "") + (i + 1) + "</span>" +
+        "<span>" + fmt(w.q) + "</span></h3>" + '<p class="worry__a">' + fmt(w.a) + "</p>" +
+        (w.more ? '<a class="arrow-link worry__more" href="' + esc(w.more.href) + '">' + keepArrow(w.more.label) + "</a>" : "") + "</li>";
+    }).join("") + "</ol>";
+    return sectionOpen("concerns", "section--white", K.eyebrow, K.title, K.intro) + items + sectionClose;
+  }
+
+  // Stage 8 — "Your next step", after everything else and right before the form. Most choices fill in the form's
+  // first question ("What would you like us to help with first?") and take the reader there; nothing is sent.
+  function renderChoose() {
+    var K = C.choose;
+    if (!K || !K.items || !K.items.length) return "";
+    var items = '<ul class="choose__grid">' + K.items.map(function (q) {
+      var attrs = q.purpose ? ' data-purpose="' + esc(q.purpose) + '"' : (q.href === "#sample" ? ' data-open-sample="estimate"' : "");
+      return '<li><a class="choose__link" href="' + esc(q.href) + '"' + attrs + ">" + icon(q.icon) +
+        "<span><strong>" + fmt(q.label) + "</strong>" + (blank(q.note) ? "" : '<span class="choose__note">' + fmt(q.note) + "</span>") + "</span></a></li>";
+    }).join("") + "</ul>";
+    var more = K.more && K.more.length ? '<div class="choose__more"><p class="choose__more-title">' + fmt(K.moreTitle) + '</p><ul class="choose__more-list">' +
+      K.more.map(function (m) {
+        if (m.meet) return "<li>" + meetLink("arrow-link", keepArrow(m.label)) + "</li>";
+        var sample = m.href === "#sample" ? ' data-open-sample="estimate"' : "";
+        return '<li><a class="arrow-link" href="' + esc(m.href) + '"' + sample + ">" + keepArrow(m.label) + "</a></li>";
+      }).join("") + "</ul></div>" : "";
+    return sectionOpen("your-choices", "section--paper", K.eyebrow, K.title, K.intro) + items + more + sectionClose;
   }
 
   // A link label followed by an arrow that never wraps onto a line of its own: the last word travels with it.
@@ -702,7 +796,7 @@
         (c.note ? '<p class="card__note">' + fmt(c.note) + "</p>" : "") +
         "</article>";
     }).join("");
-    return sectionOpen("right-for-you", "section--paper deco deco--clouds-paper", s.eyebrow, s.title, s.intro) +
+    return sectionOpen("right-for-you", "section--white deco deco--clouds-white", s.eyebrow, s.title, s.intro) +
       '<div class="grid grid--3">' + cards + "</div>" + sectionClose;
   }
 
@@ -798,7 +892,7 @@
 
   function renderCosts() {
     var c = C.costs;
-    return sectionOpen("costs", "section--white", c.eyebrow, c.title, c.intro) +
+    return sectionOpen("costs", "section--paper", c.eyebrow, c.title, c.intro) +
       indicative() +
       '<div data-slot="costTable">' + renderCostTable() + "</div>" +
       '<div class="grid grid--2 cost-notes">' +
@@ -999,10 +1093,16 @@
 
   function renderSteps() {
     var S = C.steps;
+    var R = S.roles || {};
     var items = S.list.map(function (s, i) {
+      // who does what at this step, always in the same order: you, us, the hospital or others
+      var who = ["you", "we", "others"].filter(function (k) { return !blank(s[k]); }).map(function (k) {
+        return '<div class="step__role step__role--' + k + '"><dt>' + esc(R[k]) + "</dt><dd>" + fmt(s[k]) + "</dd></div>";
+      }).join("");
       return '<li class="step"><div class="step__num" aria-hidden="true">' + (i + 1) + "</div>" +
         '<div class="step__body"><h3 class="step__title"><span class="sr-only">' + esc(C.ui.step) + " " + (i + 1) + ": </span>" + fmt(s.title) + "</h3>" +
-        "<p>" + fmt(s.text) + "</p>" +
+        (blank(s.text) ? "" : "<p>" + fmt(s.text) + "</p>") +
+        (who ? '<dl class="step__roles">' + who + "</dl>" : "") +
         '<div class="step__get"><p class="step__get-label">' + icon("check") + esc(C.ui.youGet) + "</p><p>" + fmt(s.get) + "</p></div></div></li>";
     }).join("");
     return sectionOpenSplit("how-it-works", "section--white", S.eyebrow, S.title, S.intro) +
@@ -1059,7 +1159,9 @@
       '</dl><div class="say-no"><h3 class="say-no__title">' + fmt(M.noTitle) + '</h3><ol class="say-no__list">' +
       M.no.map(function (n) { return "<li><strong>" + fmt(n.title) + "</strong><span>" + fmt(n.text) + "</span></li>"; }).join("") +
       '</ol><p class="say-no__closing">' + fmt(M.noClosing) + "</p></div></div>";
-    return sectionOpen("money", "section--white", M.eyebrow, M.title, "") +
+    var parts = M.parts && M.parts.length ? '<div class="parts"><h3 class="subhead parts__title">' + fmt(M.partsTitle) + "</h3>" +
+      '<p class="parts__intro">' + fmt(M.partsIntro) + "</p>" + matrix("matrix--parts", M.partsHead, ["part", "payee", "when"], M.parts, 4) + "</div>" : "";
+    return sectionOpen("money", "section--white", M.eyebrow, M.title, "") + parts +
       '<div class="grid grid--2 money-grid">' + price + earn + "</div>" + sectionClose;
   }
 
@@ -1130,7 +1232,7 @@
     var labels = '<div class="card card--soft"><h3 class="card__title">' + fmt(T.labelsTitle) + "</h3><p>" + fmt(T.labelsText) + "</p></div>";
     var stories = '<div class="stories" id="stories"><h3 class="subhead">' + fmt(T.stories.title) + '</h3><div class="stories__card">' +
       '<p class="stories__lead">' + fmt(T.stories.card) + "</p><p>" + fmt(T.stories.text) + "</p></div></div>";
-    return sectionOpen("team", "section--paper", T.eyebrow, T.title, T.intro) +
+    return sectionOpen("team", "section--white", T.eyebrow, T.title, T.intro) +
       '<div class="people">' + people + "</div>" +
       '<div class="grid grid--2 trust-grid">' + verify + labels + "</div>" + stories + sectionClose;
   }
@@ -1182,10 +1284,12 @@
     var hasWa = !!waNumber(), hasMail = !!emailAddr();
     var form = '<form id="enquiry" class="enquiry" novalidate>' +
       '<p class="meet-note" data-meet-note hidden>' + icon("video") + "<span>" + fmt(K.meet.formNote) + "</span></p>" +
+      '<p class="meet-note" data-purpose-note hidden>' + icon("check") + "<span>" + fmt(F.purposeNote) + "</span></p>" +
       // the section title already says what the form is for, so this heading is for screen readers only
       '<h3 class="enquiry__legend sr-only">' + esc(F.legend) + "</h3>" +
-      group(1, F.groups.you, sel("country") + sel("language", true) + sel("reply")) +
-      group(2, F.groups.trip, sel("need") + sel("destination", true) + sel("when") + sel("stay", true) + sel("party") + checks("companions", true)) +
+      group(1, F.groups.you, sel("purpose", true) + sel("country") + sel("language", true) + sel("reply")) +
+      group(2, F.groups.trip, sel("need") + sel("records", true) + sel("destination", true) + sel("when") + sel("stay", true) + sel("budget", true) +
+        sel("party") + checks("companions", true)) +
       group(3, F.groups.help, checks("services") + checks("prefs")) +
       '<p class="warn">' + icon("lock") + "<span>" + fmt(F.warning) + "</span></p>" +
       '<p class="muted small">' + fmt(F.privacy) + "</p>" +
@@ -1279,10 +1383,17 @@
     return '<a class="skip-link" href="#main">' + esc(C.ui.skipLink) + "</a>" +
       renderDraftBanner() + renderTopBar(true) + renderHeader() +
       '<main id="main" tabindex="-1">' +
-      renderHero() + renderEmpathy() + renderWithYou() + renderSuitability() + renderWhy() + renderWaiting() + renderCosts() +
-      renderStrengths() + renderHospitals() + renderTreatments() + renderExpect() + renderJourney() + renderSteps() +
-      renderFamily() + renderContingency() + renderPackages() + renderMoney() + renderRights() + renderGoingHome() + renderFaq() +
-      renderTeam() + renderContact() + renderSources() +
+      // first what China's leading hospitals do well and how we work (trust); then the choices; the form comes last
+      // 1 get to know us · 2 our service · 3 why China · 4 why us · 5 the whole experience · 6 your worries · 7 costs ·
+      // 8 your own choice, then the form (internal/INFORMATION_ARCHITECTURE.md)
+      renderHero() + renderEmpathy() + renderAbout() +
+      renderServices() + renderOnYourOwn() +
+      renderWhy() + renderWaiting() + renderStrengths() + renderHospitals() + renderTreatments() + renderSuitability() +
+      renderWhyUs() + renderTeam() + renderWithYou() +
+      renderSteps() + renderJourney() + renderExpect() + renderGoingHome() +
+      renderConcerns() + renderFamily() + renderContingency() + renderRights() +
+      renderCosts() + renderMoney() + renderPackages() +
+      renderFaq() + renderChoose() + renderContact() + renderSources() +
       "</main>" + renderFooter() + renderDock() + renderSampleModal();
   }
 
@@ -1436,7 +1547,7 @@
   // (.zh-words) turns off breaks inside words. Browsers without a segmenter keep their usual line breaking.
   // Only short text: running paragraphs keep the usual Chinese line breaking, which gives an even right edge.
   var ZH_WORDS = "h1, h2, h3, h4, summary, legend, th, .field__label, .btn, .tab, .choice, .seg__opt, .check span, " +
-    ".hero__panel-title, .stat__figure, .stat__label, .price__label, .soft__title, .soft__link strong, .quick__link, " +
+    ".hero__panel-title, .stat__figure, .stat__label, .price__label, .choose__link strong, .value__title, .matrix__col, .step__role dt, " +
     ".person__name, .hcard__label, .dock__btn, .toc a, .site-nav a, .footer__col a, .rights__links a";
   function keepChineseWords(ctx) {
     if (!/^zh/.test(LANG) || typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") return;
@@ -1605,6 +1716,19 @@
     }
   }
 
+  // "Your next step": a choice fills in the form's first question, then takes the reader to the form
+  function choosePurpose(value) {
+    var sel = $("#f-purpose"), form = $("#enquiry");
+    if (sel) sel.value = value;
+    var note = $("[data-purpose-note]");
+    if (note) note.hidden = !(sel && sel.value);
+    if (form) {
+      form.scrollIntoView({ block: "start" });
+      var f = firstEmptySelect();
+      if (f) f.focus({ preventScroll: true });
+    }
+  }
+
   function optionText(sel) {
     var o = sel.options[sel.selectedIndex];
     return o ? o.text : "";
@@ -1636,12 +1760,15 @@
     // one line per answer; questions left blank (optional ones) are left out
     function add(label, value) { if (value) lines.push("• " + plain(label) + colon + value); }
     function answer(name) { var el = form.elements[name]; return el && el.value ? optionText(el) : ""; }
+    add(S.purpose, answer("purpose"));
     add(S.country, answer("country"));
     add(S.language, answer("language"));
     add(S.need, answer("need"));
+    add(S.records, answer("records"));
     add(S.destination, answer("destination"));
     add(S.when, answer("when"));
     add(S.stay, answer("stay"));
+    add(S.budget, answer("budget"));
     add(S.party, answer("party"));
     add(S.companions, who.join(sep));
     add(S.services, services.join(sep));
@@ -1735,8 +1862,7 @@
     each($$("#enquiry select"), function (s) { s.removeAttribute("aria-invalid"); });
     each($$("#enquiry .field__error"), function (p) { p.hidden = true; });
     $(".form-errors", form).hidden = true;
-    var note = $("[data-meet-note]");
-    if (note) note.hidden = true;
+    each($$("[data-meet-note], [data-purpose-note]"), function (n) { n.hidden = true; });
     $("#enquiry-result").hidden = true;
     $("#f-country").focus();
   }
@@ -1827,6 +1953,7 @@
       if (closest(t, ".nav-toggle")) { toggleNav(); return; }
       if (closest(t, "#site-nav a")) toggleNav(false);
       if ((a = closest(t, '[data-action="meet"]'))) { e.preventDefault(); meet(); return; }
+      if ((a = closest(t, "[data-purpose]"))) { e.preventDefault(); choosePurpose(a.getAttribute("data-purpose")); return; }
       if (closest(t, "[data-copy-summary]")) { copySummary(); return; }
       if (closest(t, "[data-reset-form]")) { resetForm(); return; }
       if ((a = closest(t, "[data-share-link]"))) { e.preventDefault(); shareLink(a); return; }

@@ -77,9 +77,11 @@ window.MB_CONTENT["en-GB"] = {
   nav: {
     label: "Main",
     items: [
+      { label: "About us", href: "#about" },
+      { label: "What we do", href: "#services" },
       { label: "Why China", href: "#why-china" },
-      { label: "Costs", href: "#costs" },
       { label: "How it works", href: "#how-it-works" },
+      { label: "Costs", href: "#costs" },
       { label: "FAQ", href: "#faq" },
       { label: "Contact", href: "#contact" }
     ],
@@ -88,13 +90,10 @@ window.MB_CONTENT["en-GB"] = {
 
   hero: {
     eyebrow: "International patient care & coordination · for patients from Europe",
-    title: "The treatment you’ve been waiting for — without the long wait.",
-    lead: "We help patients from the UK and across Europe to be seen at China’s top-grade hospitals — with an interpreter beside you at every appointment, a written price before you travel, and a coordinator who looks after the details.",
-    primary: { label: "See how we can help", href: "#if-youre-waiting" },
-    secondary: { label: "See the cost comparison", href: "#costs" },
-    softTitle: "Want to see the details first?",
-    softSample: { label: "Look at a sample written estimate", note: "No email, no sign-up." },
-    softPlan: { label: "Look at a sample day-by-day plan", note: "A 14-day knee replacement and a 4-day health check.", href: "#journey" },
+    title: "Treatment at China’s leading hospitals, with someone beside you at every step.",
+    lead: "We are an international patient coordination service, helping patients from the UK and across Europe to be treated at China’s top-grade hospitals. A language you don’t speak, not knowing which hospital to choose, prices that make no sense, being alone in an unfamiliar country — we work through these with you.",
+    // The only button on the first screen: it leads into the page ("About us"), never to the form.
+    primary: { label: "Learn about our service", href: "#about" },
     trust: "No medical advice. No promises we can’t keep. A written plan, a written price, and a real person with you from the airport to the hospital and home again.",
     notHospital: "We are a patient coordination service, not a hospital or clinic. Your diagnosis and treatment are decided by you and your doctors.",
     panelTitle: "Before you travel, you’ll have:",
@@ -116,17 +115,6 @@ window.MB_CONTENT["en-GB"] = {
       "Whatever brought you here, you’re probably tired — of pain, of phone calls, of not knowing. You may feel guilty about the money, or about leaving your family to worry. And China may feel very far away.",
       "We won’t tell you that China is the answer. Sometimes it isn’t, and we’ll say so. What we can do is help you find out, calmly and clearly: what’s possible, how long it would take, what it would really cost, and who would be beside you. Then the decision is yours."
     ],
-    quickTitle: "What would you like to know first?",
-    quick: [
-      { label: "How long would I wait?", href: "#waiting" },
-      { label: "What would it cost?", href: "#costs" },
-      { label: "Is the journey safe for me?", href: "#right-for-you" },
-      { label: "Which city, which hospital?", href: "#hospitals" },
-      { label: "What if something goes wrong?", href: "#if-things-go-wrong" },
-      { label: "What are my rights?", href: "rights.html" },
-      { label: "What if I’m unhappy with your service?", href: "complaints.html" },
-      { label: "All questions and answers", href: "#faq" }
-    ]
   },
 
   // “With you”: the heart of the service in one place. Each moment restates a commitment made in full further down
@@ -135,7 +123,7 @@ window.MB_CONTENT["en-GB"] = {
   withYou: {
     eyebrow: "With you",
     title: "Every step of the way, you’re not on your own",
-    intro: "We are a bridge: on one side, your life and your doctors at home; on the other, a hospital in China. These are the moments we cross it with you.",
+    intro: "From before you leave until after you’re home, these are the moments we go through with you. Each one stands for a commitment set out in full further down.",
     items: [
       { icon: "shield", when: "Before anything else", title: "Is the journey right for you?", text: "Before we talk about hospitals or prices, doctors check that the journey itself is safe for you. If it isn’t, we tell you plainly.", href: "#right-for-you", more: "What doctors check first" },
       { icon: "file", when: "Before you travel", title: "A plan and a price, in writing", text: "You receive the hospital specialists’ review of your case in English, a written itemised estimate, and a day-by-day plan for your stay.", href: "#how-it-works", more: "How it works, step by step" },
@@ -146,10 +134,176 @@ window.MB_CONTENT["en-GB"] = {
     ]
   },
 
+  // ===== Round 11: the home page in eight stages (internal/INFORMATION_ARCHITECTURE.md) =====
+  // 1 get to know us · 2 our service · 3 why China · 4 why us · 5 the whole experience · 6 your worries · 7 costs ·
+  // 8 your own choice, and only then the form.
+
+  // Stage 1: who we are and why we do this. The principles are only things we deliver elsewhere on the page, never slogans.
+  about: {
+    eyebrow: "About us",
+    title: "Who we are, and why we do this",
+    intro: "We are an international patient coordination service — not a hospital or a clinic. We are a bridge between you and a hospital in China: on one side, your life and your doctors at home; on the other, the hospital’s specialist team.",
+    problemsTitle: "The problems we kept seeing",
+    problemsIntro: "China has many excellent hospitals, and many have international departments. But for a patient in Europe, between “I’ve heard China might be an option” and “treated, and safely home again”, there is a long list of problems:",
+    problems: [
+      { icon: "compass", title: "Which hospital? Which department?", text: "Most of the information is in Chinese, and it is hard to tell which hospital or team suits your case." },
+      { icon: "chat", title: "Lost in translation", text: "In the consulting room you can’t ask your questions, or follow the answers." },
+      { icon: "tag", title: "No idea of the final bill", text: "Without a written quote you can’t compare it with your options at home — or travel with peace of mind." },
+      { icon: "pin", title: "Alone in an unfamiliar country", text: "Payments, phones, transport and food all work differently, and when you feel unwell there is nobody to lean on." },
+      { icon: "home", title: "No handover at home", text: "Your doctor at home can’t read records or medicine names in Chinese, so your care doesn’t join up." }
+    ],
+    problemsClosing: "These problems are the reason we exist.",
+    missionTitle: "What we are here for",
+    mission: "That every patient who travels to China for treatment knows, before they leave, what the options are, how long it will take, what it will really cost and who will be beside them — and then decides for themselves.",
+    valuesTitle: "How we work",
+    values: [
+      { title: "Honest", text: "We interpret faithfully and quote honestly. If China isn’t right for you, we say so — even if it means you don’t use us." },
+      { title: "In writing", text: "Your plan, your price and your rights, on paper, before you decide." },
+      { title: "Independent", text: "We suggest a hospital only because it suits you — never because of anything it gives us." },
+      { title: "Beside you", text: "From before you leave until after you’re home, there is always a coordinator you know by name." },
+      { title: "Your decision", text: "Medical decisions are made by you and your doctors. You can stop at any step." }
+    ],
+    more: [
+      { label: "What we actually do", href: "#services" },
+      { label: "Meet the team", href: "#team" }
+    ]
+  },
+
+  // Stage 2: what we do ourselves, what we arrange (provided or decided by others), and what isn’t ours to do.
+  // Promises that depend on a readiness switch stay out of this list.
+  services: {
+    eyebrow: "What we do",
+    title: "What we do, what we arrange, and what we don’t do",
+    intro: "Treatment abroad involves many parties: you, the hospital, the embassy, the airline, the hotel. We set out who is responsible for what — so you know whom to ask, and where our promises end.",
+    columns: [
+      {
+        id: "do", icon: "check", title: "What we do ourselves",
+        items: [
+          "Listen to your situation and needs, and give an honest first view of whether China makes sense",
+          "With your written consent, organise your medical records and send them securely to a suitable hospital",
+          "Give you one named coordinator, with clear hours when you can reach them",
+          "Interpret at every appointment and ward round — faithfully",
+          "Write a day-by-day plan and a pre-departure checklist",
+          "Turn the hospital’s written quote into an itemised estimate, with a worst case",
+          "Visit you every day while you’re in hospital, and help with food and daily needs",
+          "Put together your discharge pack for your doctor at home"
+        ]
+      },
+      {
+        id: "arrange", icon: "users", title: "What we arrange — provided or decided by others",
+        items: [
+          "A remote review by the hospital’s specialists, and your appointments — the hospital decides whether to accept you",
+          "Visa checklists and the hospital’s invitation letter — the embassy decides on visas",
+          "Hotel, airport pick-up and local transport — provided by the hotel and the transport company",
+          "Travel and accommodation for family members",
+          "If you need to stay longer: extending your hotel and asking about a visa extension",
+          "Communication and records if you move hospital or continue treatment at home"
+        ]
+      },
+      {
+        id: "not", icon: "shield", title: "What hospitals and others are responsible for — not us",
+        items: [
+          "Diagnosis, treatment plans and every medical decision — made by the hospital’s doctors and you; we don’t give medical advice",
+          "Setting and collecting medical fees — you pay the hospital directly; the money never passes through us",
+          "No guarantee of results — nobody can give one, and we never will",
+          "Visas, insurance claims and flights — the embassy, your insurer and the airline",
+          "We can’t help you pay to jump the queue or “use connections”, and we never charge for it"
+        ]
+      }
+    ],
+    note: "What is included depends on the level of support you choose, and is written into your contract.",
+    more: [
+      { label: "How it works: who does what at each step", href: "#how-it-works" },
+      { label: "Three levels of support", href: "#packages" }
+    ]
+  },
+
+  // Stage 2: the honest difference between going on your own and going with us. It starts by saying you can go alone.
+  onYourOwn: {
+    eyebrow: "On your own, or with us?",
+    title: "You can go on your own. This is what we add.",
+    intro: "Many of China’s leading hospitals have international departments, and some have English-speaking staff. If you know China, speak Chinese or have someone there to help you, you may not need us. Here is the real difference between the two.",
+    head: { topic: "Topic", alone: "On your own", withUs: "With us" },
+    rows: [
+      { topic: "Choosing a hospital", alone: "You research it yourself, mostly in Chinese.", withUs: "We suggest hospitals that may suit you, with our reasons and sources. The choice is yours." },
+      { topic: "A review before you travel", alone: "You contact the hospital yourself, often in Chinese.", withUs: "We organise your records and arrange a remote review by the hospital’s specialists, so you have their view in English before you go." },
+      { topic: "The price", alone: "Often you only find out at the hospital.", withUs: "A written, itemised estimate before you travel, with a worst case." },
+      { topic: "Language", alone: "The international department may have English speakers — but not always for tests or on the ward.", withUs: "A medical interpreter beside you at every appointment and ward round." },
+      { topic: "Day-to-day arrangements", alone: "You book the hotel, find transport and set up mobile payments.", withUs: "We arrange them and put them on your pre-departure checklist." },
+      { topic: "If something goes wrong", alone: "You deal with it.", withUs: "Your coordinator helps with communication and interpreting, and contacts your family as you wish." },
+      { topic: "Back home", alone: "You bring back records in Chinese.", withUs: "You bring back a discharge pack: an English discharge summary, your medicines by their international names, and your scans." }
+    ],
+    sameTitle: "What doesn’t change either way",
+    same: [
+      "Medical fees are set by the hospital, and you pay the hospital directly.",
+      "Diagnosis and treatment are the hospital doctors’ responsibility, and the decisions are yours.",
+      "Nobody can guarantee the result of treatment."
+    ],
+    costNote: "With us, you also pay our service fee — agreed in writing before you decide. [See how the cost is made up](#money)"
+  },
+
+  // Stage 4: what we actually have and the rules we keep. Nothing without evidence; the experience card shows only
+  // numbers that can be checked (config.js company.trackRecord).
+  whyUs: {
+    eyebrow: "Why us",
+    title: "What we can do — and what you can check",
+    intro: "We won’t tell you we’re “the best”. Below is what we actually have, and the rules we set ourselves so that you can rely on us. For every one, you can ask us for proof.",
+    cards: [
+      { icon: "building", title: "Hospitals", text: "We can help you reach seven leading hospitals in six cities, each with an international department or international medical service. We call a hospital a “formal partner” only when we have a written agreement with it — and we give the date it was signed.", more: { label: "See the hospitals", href: "#hospitals" } },
+      { icon: "users", title: "Our team and languages", text: "For every coordinator and interpreter we give their name, languages, where they’re based and their background, with a real photo. How we choose and check our people is set out in our published staff standards.", more: { label: "Meet the team", href: "#team" } },
+      { icon: "globe", title: "Our experience", text: "We don’t exaggerate our experience, and give only numbers you can check: {{trackRecord}}", more: { label: "Patient stories", href: "#stories" } },
+      { icon: "tag", title: "Clear fees, no hidden interests", text: "We charge only you. We take no commission or referral fee from any hospital, and our staff earn no sales commission. Medical fees go straight to the hospital — never through us.", more: { label: "How the price works", href: "#money" } },
+      { icon: "lock", title: "Your privacy", text: "We collect only what we need. The form on this website sends and stores nothing, and your medical records go to a hospital only with your written consent. We have a named data protection contact.", more: { label: "Privacy notice", href: "privacy.html" } },
+      { icon: "alert", title: "Emergencies and complaints", text: "In a medical emergency the hospital’s emergency team acts first, and during a hospital stay you have a named emergency contact. {{ready:emergencyContact}} If you’re unhappy with our service, a complaints lead who doesn’t handle your day-to-day care deals with it, within written time limits.", more: { label: "Our complaints procedure", href: "complaints.html" } }
+    ],
+    verify: "Our company registration, liability insurance, and complaints and data protection contacts are listed under [“Check us before you trust us”](#team) in the team section."
+  },
+
+  // Stage 6: the ten worries patients raise most often. No answer promises more than the section it links to; anything
+  // that depends on a readiness switch carries {{ready:…}}.
+  concerns: {
+    eyebrow: "Your worries",
+    title: "It’s natural to have worries",
+    intro: "Health, money, family, language, distance — treatment abroad is not an ordinary purchase. These are the ten worries patients raise most often, and what we actually do about each. Every answer links to the detail.",
+    items: [
+      { q: "What if I don’t speak the language?", a: "A medical interpreter is beside you at every appointment and ward round, interpreting exactly — nothing added, nothing softened. Before important appointments, your coordinator helps you write down your questions.", more: { label: "How we interpret", href: "rights.html#interpreting" } },
+      { q: "What if I’ve never been to China?", a: "A driver meets you at the airport and your coordinator greets you in person. Payments, a local SIM card, WeChat, food and transport go on your checklist before you leave, and we go through it with you when you arrive.", more: { label: "What a Chinese hospital is like", href: "#what-to-expect" } },
+      { q: "What if my family can’t come with me?", a: "Before you leave we set up video calls, so you can talk to home every day. With your written consent, we update the family members you choose, as often as you agree. {{ready:familyUpdates}}", more: { label: "For your family", href: "#family" } },
+      { q: "What if the hospital or doctor isn’t right for me?", a: "The choice is always yours. You can ask for a second opinion, in China or at home. If the hospital can’t accept you, or the plan doesn’t suit you, we explain what has been spent, how refunds work and what your options are.", more: { label: "Your rights", href: "#your-rights" } },
+      { q: "What if it costs more than my budget?", a: "Your estimate has a worst-case column. Any change is put to you in writing before it costs you anything, and we add no service without your written agreement.", more: { label: "How the price works", href: "#money" } },
+      { q: "What if I need to stay longer?", a: "We get the hospital’s medical advice, extend your hotel, help you ask about a visa extension, and tell you in writing before there is any extra cost.", more: { label: "If things go wrong", href: "#if-things-go-wrong" } },
+      { q: "What if the treatment doesn’t work as hoped?", a: "Nobody can guarantee results, and we never promise them. Before you go, we interpret the risks your doctors explain word for word. If there are complications, or you need to move hospital or continue treatment at home, the hospital decides the medical plan; we handle communication, translate documents and prepare your records for your doctor at home.", more: { label: "If things go wrong", href: "#if-things-go-wrong" } },
+      { q: "What if there’s an emergency?", a: "In a medical emergency the hospital’s emergency team acts first — the emergency number in China is **120**. During a hospital stay you have a named emergency contact {{ready:emergencyContact}}, and your coordinator helps with communication and interpreting, and keeps your family informed.", more: { label: "Our emergency plan", href: "rights.html#emergencies" } },
+      { q: "What if I’m unhappy with your service?", a: "Tell your coordinator or our complaints lead. We put it right straight away or arrange an alternative, and we pay costs caused by our mistakes. Complaints follow a written procedure with time limits.", more: { label: "Our complaints procedure", href: "complaints.html" } },
+      { q: "Are my records and personal details safe?", a: "Your medical records go to a hospital only with your written consent. You can see, correct or ask us to delete your data at any time, and decide what your family is told.", more: { label: "Privacy notice", href: "privacy.html" } }
+    ]
+  },
+
+  // Stage 8: having read everything, the reader decides the next step. Options with a purpose fill in the form’s first
+  // question and take the reader there; nothing is sent.
+  choose: {
+    eyebrow: "Your next step",
+    title: "Having read this far, what would you like to do?",
+    intro: "There’s no need to decide now. None of these costs anything or needs an account. Choose one of the last four and we’ll fill in the first question of the form below for you — then there are just a few simple questions.",
+    items: [
+      { icon: "info", label: "I’d like to know more first", note: "A one-page summary you can print for your family or your GP.", href: "share.html" },
+      { icon: "heart", label: "I’d like to ask about a specific condition", note: "Tell us what it’s about, and we explain what may be possible in China.", href: "#contact", purpose: "condition" },
+      { icon: "building", label: "I’d like to know which hospital might suit me", note: "Based on your situation and the hospitals’ published strengths, with our reasons.", href: "#contact", purpose: "hospital" },
+      { icon: "tag", label: "I’d like an idea of the cost", note: "Which costs your situation is likely to involve, and how to get a written quote from a hospital.", href: "#contact", purpose: "costs" },
+      { icon: "clipboard", label: "Please assess my needs", note: "A free first assessment: whether China is worth considering, where, and roughly how long.", href: "#contact", purpose: "assessment" }
+    ],
+    moreTitle: "Rather look for yourself first?",
+    more: [
+      { label: "A sample written estimate", href: "#sample" },
+      { label: "All questions and answers", href: "#faq" },
+      { label: "A 15-minute video call with a coordinator", href: "#contact", meet: true }
+    ]
+  },
+
   suitability: {
     eyebrow: "Safety first",
     title: "Is travelling to China right for you?",
-    intro: "Before we talk about hospitals or prices, we need to know that the journey itself is safe for you. Some people shouldn’t make it — and we’d rather say so now.",
+    intro: "However good China’s hospitals are, travelling for treatment isn’t right for everyone. Before we choose a hospital with you or give you a quote, we need to know that the journey itself is safe for you. Some people shouldn’t make it — and we’d rather say so now.",
     cards: [
       {
         icon: "alert", tone: "urgent",
@@ -697,18 +851,24 @@ window.MB_CONTENT["en-GB"] = {
     extraNote: "Would you like to stay on for a few days and see the city? We can arrange that too."
   },
 
+  // Ten steps. Each says what you do (you), what we do (we), what the hospital or others are responsible for
+  // (others) and what you’ll have (get). Promises that depend on a readiness switch carry {{ready:…}}.
   steps: {
     eyebrow: "How it works",
-    title: "How it works, step by step",
-    intro: "Seven steps, each with something concrete in your hands. You can stop after any of them.",
+    title: "How it works: ten steps, and who does what",
+    intro: "From your first message until after you’re home. Each step shows what you do, what we do, what the hospital or others are responsible for, and what you’ll have in your hands. You can stop after any of them.",
+    roles: { you: "You", we: "Us", others: "Hospital or others" },
     list: [
-      { title: "Tell us what’s going on", text: "Send a short message. No medical records at this stage.", get: "A reply within {{responseTime}}, a named coordinator, and an honest first view of whether China could make sense for you." },
-      { title: "A remote review by the hospital’s specialists", text: "With your written consent, we send your records securely to a suitable hospital. This usually takes 5–10 working days.", get: "The specialists’ view, in English. A remote review isn’t an admission, and it’s no promise of results. If the hospital charges for the review, you know the fee in advance." },
-      { title: "Written confirmation and a written quote — then you decide", text: "If the hospital agrees to see you, it confirms in writing.", get: "The hospital’s written confirmation, an itemised budget with a worst-case column (what’s included, what isn’t, how long it’s valid) and our contract to read in your own time. No pressure — and a service fee you’ve already paid never obliges you to go ahead with treatment." },
-      { title: "Visa, flights and hotel", text: "We prepare the paperwork with you.", get: "The hospital’s invitation letter, a visa checklist checked person by person, a hotel near the hospital, and a pre-departure checklist: payments, phone, apps, medicines and packing. The embassy decides on visas — nobody can guarantee one." },
-      { title: "Arrival and meeting your doctor", text: "You land, and someone is waiting.", get: "A driver at the airport, your coordinator in person, and an interpreter at every consultation. Medical decisions are made by you and your doctor." },
-      { title: "Treatment — with someone beside you", text: "You focus on getting better.", get: "An interpreter at your bedside, daily visits, updates for your family (with your consent) {{ready:familyUpdates}} and a named emergency contact. {{ready:emergencyContact}} In a medical emergency, the hospital’s emergency team acts first." },
-      { title: "Home — and follow-up", text: "You fly home with everything your doctor will need.", get: "Your discharge pack, follow-up calls {{ready:postReturnCalls}}, translated reports {{ready:writtenTranslation}} and help booking your next appointment. Your doctor at home stays in charge of your ongoing care." }
+      { title: "Tell us what’s going on", you: "Send a short message about your situation and any worries. No medical records at this stage.", we: "Reply within {{responseTime}} and give you a named coordinator.", get: "A coordinator you know by name, and an honest first view of whether China is worth considering." },
+      { title: "Gathering your medical records", you: "With your written consent, share the records, test results, scans and list of medicines you already have.", we: "Tell you what the hospital needs, organise it and check nothing is missing.", get: "A clear list of your records: what’s missing, and why it’s needed." },
+      { title: "A first look, and which hospitals to consider", you: "Decide which hospital your records go to.", we: "Based on your situation and each hospital’s published strengths, tell you which cities and hospitals may suit you and why, with our sources. This is not medical advice.", get: "One or two options worth considering, with the reasons for each." },
+      { title: "A remote review by the hospital’s specialists", we: "With your written consent, send your records securely, follow up and interpret the correspondence.", others: "The hospital’s specialists review your records, give their view and decide whether they can see you. This usually takes 5–10 working days; if the hospital charges for the review, you know the fee in advance.", get: "The specialists’ view, in English. A remote review isn’t an admission, and it’s no promise of results." },
+      { title: "Written confirmation and a written quote — then you decide", you: "Read it in your own time, compare, and decide whether to go ahead.", we: "Turn it into an itemised budget with a worst-case column (what’s included, what isn’t, how long it’s valid), with our contract.", others: "The hospital confirms in writing that it will see you, with a written estimate of the medical fees.", get: "The hospital’s written confirmation, an itemised budget and our contract. No pressure — and a service fee you’ve already paid never obliges you to go ahead with treatment." },
+      { title: "Appointments, visa, flights and hotel", you: "Apply for your visa, and book flights and travel insurance (or ask us to book flights for you, at cost).", we: "Book your appointment dates, prepare a visa checklist checked person by person, book a hotel near the hospital and arrange your airport pick-up.", others: "The hospital issues an invitation letter; the embassy decides on visas — nobody can guarantee one.", get: "A pre-departure checklist: payments, phone, apps, medicines and packing." },
+      { title: "Arriving in China", you: "Rest.", we: "A driver meets you at the airport and your coordinator greets you in person, helps you check in, and goes through your documents, medicines and mobile payments with you.", get: "From the first day, someone who knows the city is beside you." },
+      { title: "Appointments, with an interpreter beside you", you: "Make medical decisions with your doctors — including saying no.", we: "An interpreter at every appointment; before important ones, we help you write down your questions.", others: "The hospital carries out tests, makes the diagnosis and proposes treatment.", get: "Every question asked, and every answer understood." },
+      { title: "During treatment", we: "An interpreter at your bedside, daily visits and help with food and daily needs; updates for your family (with your consent) {{ready:familyUpdates}}; and a named emergency contact. {{ready:emergencyContact}}", others: "The hospital provides treatment and nursing care; in a medical emergency, its emergency team acts first.", get: "You can focus on getting better." },
+      { title: "Home — and the handover", you: "Give the records to your doctor at home, who takes charge of your ongoing care.", we: "Put together your discharge pack, make follow-up calls {{ready:postReturnCalls}}, provide translated reports {{ready:writtenTranslation}} and help book your next appointment.", others: "The hospital issues your discharge summary and medical records.", get: "A complete record your doctor at home can read." }
     ]
   },
 
@@ -740,7 +900,7 @@ window.MB_CONTENT["en-GB"] = {
   },
 
   packages: {
-    eyebrow: "Our services",
+    eyebrow: "Levels of support",
     title: "Three levels of support",
     intro: "Medical fees are never included: you pay those directly to the hospital. Our own fees are fixed in writing before you commit.",
     priceLabel: "Our service fee",
@@ -789,12 +949,22 @@ window.MB_CONTENT["en-GB"] = {
   money: {
     eyebrow: "Money, honestly",
     title: "How the price works — and how we earn ours",
+    // The five parts of the cost: who is paid, and when each is known. This table replaces the old "Who you pay" item.
+    partsTitle: "What the cost is made of",
+    partsIntro: "The cost of a treatment trip has five parts, paid to different people. Some are fixed before you travel; some can only be known after a doctor has examined you.",
+    partsHead: { part: "Cost", payee: "Paid to", when: "When it’s known" },
+    parts: [
+      { part: "Our service fee", payee: "Us, under a written contract.", when: "Agreed in writing before you decide." },
+      { part: "Medical fees (consultations, tests, hospital stay, surgery)", payee: "The hospital, paid by you directly — never through us.", when: "A written estimate from the hospital before you travel. It may be updated after a doctor examines you; you see any new figure first." },
+      { part: "Extra tests or treatment during your stay", payee: "The hospital.", when: "Only known once a doctor has examined you. Your estimate has a worst-case column, and you’re told in writing before anything extra is charged." },
+      { part: "Flights, hotel and local transport", payee: "The airline, the hotel and the transport company — or us, at cost, with receipts.", when: "Mostly fixed before you travel." },
+      { part: "Interpreting and other third-party costs", payee: "Interpreting: as in your level of support, with extra days priced item by item. Visa fees: the embassy. Travel insurance: your insurer.", when: "Set out in writing before you travel." }
+    ],
     priceTitle: "How your estimate works",
     price: [
       { title: "Separate lines, nothing hidden", text: "Medical fees (from the hospital’s own written quote), our service fee, accommodation, local transport, interpreting, and anything for family members — each on its own line." },
       { title: "Estimate first, then the final quote", text: "Before you travel you get a written estimate showing how long it’s valid and what it excludes. The hospital may update its quote after examining you; if it does, you see the new figure before anything is done." },
       { title: "What’s not included", text: "Flights (unless you ask us to book them, at cost), travel insurance, personal spending, and any treatment not listed in your estimate." },
-      { title: "Who you pay", text: "Medical fees: directly to the hospital — never through us. Our service fee: to us, under a written contract. Hotel and transport: to the provider, or through us at cost, with receipts." },
       { title: "The worst case, in writing", text: "Your budget shows what we expect and the worst case we can foresee: extra days, medicines, flight changes. If anything changes, you get a revised budget within {{budgetUpdate}} — before you agree to anything, never afterwards." },
       { title: "No fear, no loans", text: "We never use fear to sell a treatment, and we don’t arrange loans or finance. Compare our estimate with anyone’s, and get other medical opinions — we’ll send you the documents." }
     ],
@@ -1158,7 +1328,7 @@ window.MB_CONTENT["en-GB"] = {
   },
 
   team: {
-    eyebrow: "Who we are",
+    eyebrow: "Our team",
     title: "The people behind {{brand}}",
     intro: "You’d be trusting us with something important. You should know who we are — and be able to check.",
     labels: { languages: "Languages", basedIn: "Based in", timeZone: "Time zone", why: "Why I do this", background: "Background and qualifications" },
@@ -1223,6 +1393,19 @@ window.MB_CONTENT["en-GB"] = {
       // The questions are shown in three short groups, in this order.
       groups: { you: "About you", trip: "Your treatment and trip", help: "Services and preferences" },
       fields: {
+        // Optional. Filled in for the reader when they come from "Your next step" (choose.items[].purpose).
+        purpose: {
+          label: "What would you like us to help with first?",
+          hint: "Choose one. If you’re not sure, leave it.",
+          placeholder: "Choose one",
+          options: [
+            { value: "condition", label: "A question about a specific condition" },
+            { value: "hospital", label: "Which hospital might suit me" },
+            { value: "costs", label: "An idea of the cost" },
+            { value: "assessment", label: "An assessment of my needs" },
+            { value: "learn", label: "Just finding out for now" }
+          ]
+        },
         country: {
           label: "Where do you live?",
           placeholder: "Choose your country",
@@ -1262,6 +1445,17 @@ window.MB_CONTENT["en-GB"] = {
             "I’m not sure yet"
           ]
         },
+        // Optional. Only roughly what the reader has — never the records themselves (see the warning below).
+        records: {
+          label: "Which medical records do you have?",
+          hint: "Just tell us roughly — please don’t send the records themselves yet.",
+          placeholder: "Choose one",
+          options: [
+            { value: "full", label: "A clear diagnosis and recent test results" },
+            { value: "some", label: "Some records" },
+            { value: "none", label: "No diagnosis yet" }
+          ]
+        },
         // Optional. The cities are the client’s list, in the client’s order (final brief, section 14; Jinan added December 2026;
         // Guangzhou, Shenzhen and Chengdu opened 3 December 2026). Choosing a city is a wish, not a booking.
         destination: {
@@ -1292,6 +1486,19 @@ window.MB_CONTENT["en-GB"] = {
             { value: "1-2w", label: "1–2 weeks" },
             { value: "2-4w", label: "2–4 weeks" },
             { value: "over-1m", label: "More than 1 month" }
+          ]
+        },
+        // Optional. A rough range in the reader's own currency; it never changes a hospital's quote.
+        budget: {
+          label: "Rough budget",
+          hint: "In the currency you normally use (pounds or euros). It only helps us judge which options are worth showing you; it doesn’t change a hospital’s quote.",
+          placeholder: "Not sure yet",
+          options: [
+            { value: "under-3k", label: "Under 3,000" },
+            { value: "3k-10k", label: "3,000–10,000" },
+            { value: "10k-30k", label: "10,000–30,000" },
+            { value: "30k-100k", label: "30,000–100,000" },
+            { value: "over-100k", label: "Over 100,000" }
           ]
         },
         // Who is coming. Companion age appears only when more than one person is travelling.
@@ -1357,6 +1564,7 @@ window.MB_CONTENT["en-GB"] = {
           ]
         }
       },
+      purposeNote: "We’ve filled in the first question for you below. Answer the others, then send us the message.",
       warning: "**Do not enter sensitive medical records here.** Please don’t send medical records or detailed health information this way. Once we’ve spoken, we’ll explain how to share them safely — with your consent.",
       privacy: "This form doesn’t send or store anything. It simply writes a message on your screen. Nothing leaves your device unless you send it yourself.",
       submit: "Create my message",
@@ -1378,12 +1586,15 @@ window.MB_CONTENT["en-GB"] = {
         intro: "I’d like a free initial assessment.",
         introVideo: "I’d like to start with a 15-minute video call with a coordinator.",
         // Optional answers appear in the message only when they were given.
+        purpose: "I’d like help first with",
         country: "I live in",
         language: "Preferred language",
         need: "I’d like help with",
+        records: "Medical records I have",
         destination: "Preferred city in China",
         when: "I’m hoping to travel",
         stay: "Planned stay",
+        budget: "Rough budget (pounds or euros)",
         party: "Party size",
         companions: "Travelling with me",
         services: "Services I’d like",
@@ -1690,7 +1901,7 @@ window.MB_CONTENT["en-GB"] = {
           "No cookies, no tracking, no analytics.",
           "Nothing is stored in your browser.",
           "The enquiry form doesn’t send anything: it writes a message on your screen, which you can choose to send us yourself by WhatsApp or email.",
-          "The form asks only general questions: where you live, your preferred language, what you’d like help with, which city you have in mind, when you hope to travel and for how long, how many people are coming and their age groups, which services and preferences you’d like, and how you’d like us to reply. It doesn’t ask for your name, contact details or medical history.",
+          "The form asks only general questions: what you’d like us to do first, where you live, your preferred language, what you’d like help with, roughly which medical records you have (not the records themselves), which city you have in mind, when you hope to travel and for how long, your rough budget, how many people are coming and their age groups, which services and preferences you’d like, and how you’d like us to reply. It doesn’t ask for your name, contact details or medical history.",
           "Some preferences, such as halal food or step-free access, can say something about your religion or your health. They’re optional, so choose only what you’re happy to share. If you send them to us, we use them only to plan your stay.",
           "Please don’t send medical records, scans or passport copies in your first message."
         ]

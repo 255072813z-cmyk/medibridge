@@ -186,7 +186,11 @@ window.MB_CONFIG = {
     registeredAddress: "",
     liabilityInsurance: "",    // insurer and type of cover
     complaintsContact: "",
-    dataProtectionContact: ""
+    dataProtectionContact: "",
+    // "Why us" → "Our experience": only numbers that can be checked against our own records, with the date they were
+    // counted, e.g. { "en-GB": "By March 2027, 32 patients from 5 countries.", "zh-CN": "截至 2027 年 3 月，来自 5 个国家的 32 位患者。" }.
+    // No numbers yet? Delete that card from whyUs.cards in both content files instead (TO_BE_FILLED.md, section 8).
+    trackRecord: ""
   },
 
   // Put a URL here once each document exists; until then the page shows [TO BE FILLED].

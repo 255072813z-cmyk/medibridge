@@ -456,7 +456,9 @@ for (const [code, C] of Object.entries(ALL)) {
 
 // 表单红线（README 第 11 节）：只问非敏感问题；偏好只是“希望”、陪伴服务只是“需求”，都必须保留说明
 // language = 服务语言，destination = 意向城市，stay = 计划停留，services = 需要的陪伴服务（委托方最终指令第十四节）
-const FORM_OK = new Set(["country", "language", "need", "destination", "when", "stay", "party", "companions", "services", "prefs", "reply"]);
+// purpose, records and budget (round 11): what to help with first, roughly which records exist (never the records
+// themselves) and a rough budget range — all optional, none of them sensitive
+const FORM_OK = new Set(["purpose", "country", "language", "need", "records", "destination", "when", "stay", "budget", "party", "companions", "services", "prefs", "reply"]);
 const formKeys = [...APP.matchAll(/\b(?:sel|checks)\("(\w+)"/g)].map((m) => m[1]);
 for (const k of formKeys) {
   if (!FORM_OK.has(k)) err("表单新增了字段 “" + k + "”。表单只收非敏感信息（不收姓名、联系方式、病情、病历、护照等）；确认后把它加进 tools/check-content.mjs 的 FORM_OK，并同步隐私页面和 README 第 11 节");
