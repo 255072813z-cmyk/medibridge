@@ -179,7 +179,7 @@ for (const lang of languages) {
 const main = ALL[MAIN] || {};
 const idsOf = { home: new Set(["top", "main", "sample", "sample-contract"]), rights: new Set(["top", "main"]),
   complaints: new Set(["top", "main"]), share: new Set(["top", "main"]), privacy: new Set(["top", "main"]) };
-for (const m of APP.matchAll(/sectionOpen(?:Split)?\("([\w-]+)"/g)) idsOf.home.add(m[1]);
+for (const m of APP.matchAll(/sectionOpen(?:Split|Photo|Side)?\("([\w-]+)"/g)) idsOf.home.add(m[1]);
 for (const m of APP.matchAll(/id="([\w-]+)"/g)) idsOf.home.add(m[1]);
 for (const { path: p, text } of walk(main, "", [])) {
   if (/\.id$/.test(p)) {

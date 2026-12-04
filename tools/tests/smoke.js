@@ -75,6 +75,34 @@ const flat = (s) => s.replace(/\n/g, " / ");
     }
   }
 
+  // ---------- the free assessment comes at the end: the page first shows the whole service ----------
+  for (const ctx of [desktop, await browser.newContext({ ...devices["iPhone 13"] })]) {
+    const { page } = await openPage(ctx, "index.html");
+    const tag = ctx === desktop ? "desktop" : "phone";
+    const early = await page.evaluate(() => ({
+      header: Array.from(document.querySelectorAll(".site-header a")).filter((a) => /#contact$/.test(a.getAttribute("href")) && !a.closest(".site-nav")).length,
+      headerBtn: document.querySelectorAll(".site-header .btn").length,
+      lastLink: Array.from(document.querySelectorAll(".site-nav > ul > li > a")).pop().getAttribute("href"),
+      hero: Array.from(document.querySelectorAll(".hero a")).filter((a) => /#contact$/.test(a.getAttribute("href"))).length,
+      primary: document.querySelector(".hero__actions .btn--primary").getAttribute("href"),
+      order: ["faq", "team", "contact"].map((id) => document.getElementById(id).getBoundingClientRect().top),
+    }));
+    check(tag + ": no assessment button in the header or the hero; the hero leads into the page; the menu ends with Contact",
+      early.header === 0 && early.headerBtn === 0 && early.hero === 0 && early.primary === "#if-youre-waiting" && early.lastLink === "#contact", JSON.stringify(early));
+    check(tag + ": the assessment form comes after the questions and the team", early.order[0] < early.order[1] && early.order[1] < early.order[2], early.order.join(" < "));
+    const dockAt = async (id) => {
+      await page.evaluate((id) => document.getElementById(id).scrollIntoView({ behavior: "instant", block: "start" }), id);
+      await page.waitForTimeout(450);
+      return page.evaluate(() => { const d = document.querySelector("[data-dock]"); return !d.classList.contains("dock--hidden") && getComputedStyle(d).visibility !== "hidden"; });
+    };
+    const seen = {};
+    for (const id of ["if-youre-waiting", "costs", "hospitals", "how-it-works", "going-home", "faq", "team", "contact"]) seen[id] = await dockAt(id);
+    check(tag + ": the floating assessment button stays out of the way until the questions section, and steps aside at the form",
+      !seen["if-youre-waiting"] && !seen.costs && !seen.hospitals && !seen["how-it-works"] && !seen["going-home"] && seen.faq && seen.team && !seen.contact, JSON.stringify(seen));
+    await page.close();
+    if (ctx !== desktop) await ctx.close();
+  }
+
   // ---------- home page behaviour ----------
   {
     const { page, errors } = await openPage(desktop, "index.html");

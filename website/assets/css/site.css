@@ -222,21 +222,15 @@ main:focus { outline: none; }
 .site-nav a { display: block; text-decoration: none; color: var(--ink); font-weight: 500; padding: 10px 12px; border-radius: 8px; }
 .site-nav a:hover { color: var(--teal-700); }
 .site-nav .btn { color: #fff; }
-.site-nav a.btn { display: inline-flex; padding: 12px 22px; font-weight: 600; }
-.site-nav a.btn:hover { background: var(--teal-900); color: #fff; }
 .nav-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--white); color: var(--ink); font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; }
-.header-cta { display: none; }
 .site-nav__lang { display: none; }
 @media (max-width: 979px) {
   .site-nav { position: absolute; left: 0; right: 0; top: 100%; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); display: none; }
   .site-nav.is-open { display: block; }
   .site-nav ul { padding: 8px 16px 20px; }
   .site-nav a { padding: 14px 8px; font-size: 1.125rem; border-bottom: 1px solid var(--line); border-radius: 0; }
-  .site-nav__cta { margin-top: 12px; }
-  .site-nav__cta a { border-bottom: 0; border-radius: 999px; }
-  .site-nav a.btn { display: flex; width: 100%; border: 1.5px solid transparent; }
-  /* language versions at the foot of the menu */
-  .site-nav__lang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 16px; padding: 16px 8px 0; border-top: 1px solid var(--line); color: var(--muted); }
+  /* language versions at the foot of the menu; the last link's line is divider enough */
+  .site-nav__lang { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 8px 0; color: var(--muted); }
   .site-nav__lang > .icon { color: var(--gold-text); }
   .site-nav .site-nav__lang-list { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; padding: 0; }
   .site-nav .site-nav__lang-list a, .site-nav__lang-list .lang-switch__current {
@@ -246,21 +240,15 @@ main:focus { outline: none; }
   .site-nav .site-nav__lang-list a { color: var(--ink); background: var(--white); }
   .site-nav__lang-list .lang-switch__current { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 }
-@media (min-width: 640px) and (max-width: 979px) {
-  .header-cta { display: inline-flex; } .site-nav__cta { display: none; }
-  /* no button between the links and the languages here, so the last link's line is divider enough */
-  .site-nav__lang { margin-top: 0; padding-top: 12px; border-top: 0; }
-}
 @media (min-width: 980px) {
   .nav-toggle { display: none; }
   .site-nav ul { display: flex; align-items: center; gap: 4px; }
-  .site-nav li:not(.site-nav__cta) a { position: relative; }
-  .site-nav li:not(.site-nav__cta) a::after {
+  .site-nav li a { position: relative; }
+  .site-nav li a::after {
     content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 1px; background: var(--gold);
     transform: scaleX(0); transform-origin: left; transition: transform .25s var(--ease);
   }
-  .site-nav li:not(.site-nav__cta) a:hover::after { transform: scaleX(1); }
-  .site-nav__cta { margin-left: 14px; }
+  .site-nav li a:hover::after { transform: scaleX(1); }
 }
 .site-header--sub .site-header__inner { justify-content: space-between; }
 .back-home { flex: none; white-space: nowrap; }

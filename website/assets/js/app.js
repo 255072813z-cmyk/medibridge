@@ -542,6 +542,8 @@
       '<span class="brand__tag">' + fmt("{{tagline}}") + "</span></span></a>";
   }
 
+  // The header carries no "free assessment" button: the page first shows the whole service, and the assessment
+  // form comes at the end (the menu's last link, "Contact", still goes straight there).
   function renderHeader() {
     var nav = C.nav;
     var links = nav.items.map(function (it) {
@@ -550,12 +552,10 @@
     return '<header class="site-header" id="top"><div class="container site-header__inner">' +
       brandHTML("#top") +
       '<nav class="site-nav" id="site-nav" aria-label="' + esc(nav.label) + '"><ul>' + links +
-      '<li class="site-nav__cta"><a class="btn btn--primary" href="' + esc(nav.cta.href) + '">' + fmt(nav.cta.label) + "</a></li>" +
       // phones and tablets: the language versions are in the menu too, so they can be reached from anywhere on the page
       (siteLanguages().length > 1 ? '<li class="site-nav__lang">' + icon("globe") + '<span class="site-nav__lang-label">' + esc(C.ui.language) +
         '</span><ul class="site-nav__lang-list">' + langItems() + "</ul></li>" : "") +
       "</ul></nav>" +
-      '<a class="btn btn--primary header-cta" href="' + esc(nav.cta.href) + '">' + fmt(nav.cta.label) + "</a>" +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">' + icon("menu") +
       '<span class="nav-toggle__label">' + esc(C.ui.menu) + "</span></button>" +
       "</div></header>";
@@ -642,7 +642,8 @@
       '<div class="soft"><p class="soft__title">' + fmt(h.softTitle) + '</p><ul class="soft__list">' +
       '<li><a class="soft__link" href="#sample" data-open-sample="estimate">' + icon("file") +
       "<span><strong>" + fmt(h.softSample.label) + '</strong><span class="soft__note">' + fmt(h.softSample.note) + "</span></span></a></li>" +
-      "<li>" + meetLink("soft__link", icon("video") + "<span><strong>" + fmt(h.softMeet.label) + '</strong><span class="soft__note">' + fmt(h.softMeet.note) + "</span></span>") + "</li>" +
+      '<li><a class="soft__link" href="' + esc(h.softPlan.href) + '">' + icon("plane") +
+      "<span><strong>" + fmt(h.softPlan.label) + '</strong><span class="soft__note">' + fmt(h.softPlan.note) + "</span></span></a></li>" +
       "</ul></div>" +
       "</div>" +
       photo +
@@ -1790,25 +1791,23 @@
     }
   }
 
-  // The floating button steps aside while the contact form is on screen and, on wide screens,
-  // while the hero is (the hero has its own buttons, and the pill would sit over the hero panel).
+  // The free assessment comes at the end: the floating button appears only once the reader has reached the
+  // questions section (by then the page has shown the whole service), and steps aside while the form is on screen.
   function watchDock() {
-    var dock = $("[data-dock]"), target = $("#contact"), hero = $(".hero");
+    var dock = $("[data-dock]"), target = $("#contact"), from = $("#faq") || target;
     if (!dock || !target || !("IntersectionObserver" in window)) return;
-    var wide = window.matchMedia ? window.matchMedia("(min-width: 900px)") : null;
-    var seen = { contact: false, hero: false };
-    function update() { dock.classList.toggle("dock--hidden", seen.contact || (seen.hero && !!(wide && wide.matches))); }
+    var seen = { contact: false, reached: false };
+    function update() { dock.classList.toggle("dock--hidden", seen.contact || !seen.reached); }
+    update();
     new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { seen.contact = en.isIntersecting; });
       update();
     }, { rootMargin: "0px 0px -30% 0px" }).observe(target);
-    if (hero) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { seen.hero = en.isIntersecting; });
-        update();
-      }, { rootMargin: "0px 0px -45% 0px" }).observe(hero);
-    }
-    if (wide && wide.addEventListener) wide.addEventListener("change", update);
+    new IntersectionObserver(function (entries) {
+      // reached: the questions section is on screen, or already above it
+      entries.forEach(function (en) { seen.reached = en.isIntersecting || en.boundingClientRect.top < 0; });
+      update();
+    }).observe(from);
   }
 
   function bind() {
