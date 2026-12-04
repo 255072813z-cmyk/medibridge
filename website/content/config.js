@@ -40,18 +40,36 @@ window.MB_CONFIG = {
     { code: "fr-FR", label: "Français", enabled: false }
   ],
 
-  // Optional photo at the top of the home page (README, section 8). With src "" (as now), the frame beside the
-  // headline shows our own line drawing of a laboratory bench (assets/img/hero/hero-scene.svg): instruments only,
-  // plainly a drawing, so it needs no label. A photo goes in the same frame and is always labelled "Illustrative
-  // photo" / "示意图" (hero.photoLabel). Before launch, write down where it comes from and what the licence allows
-  // (the launch check needs both): a commercial licence that covers advertising a medical service, and model
-  // releases for everyone in it. The earlier AI-generated photo is kept outside the website folder; README section 8
-  // says how to put it back, with its "AI-generated" label.
+  // Photos (README, section 8): real photographs from Unsplash, free for commercial use under the Unsplash License,
+  // with no people in them. The hero photo fills the right of the first screen and fades into the teal; two sections
+  // ("experience" and "treatments") open with a heading on teal beside a photo. No text is ever laid over a photo.
+  // Every photo is labelled "Illustrative photo" / "示意图" (hero.photoLabel, ui.photoLabel), and the photographers
+  // are named in the footer (footer.photoCredit: change it when you change a photo). source and licence are a record
+  // only, never shown; the launch check needs both. A photo with people in it needs a model release for each person.
+  // With heroPhoto.src "", the hero goes back to our own line drawing of a laboratory bench (hero-scene.svg, no
+  // label); with a section's src "", that section gets its usual plain heading. The earlier AI-generated photo is kept
+  // outside the website folder; README section 8 says how to put it back, with its "AI-generated" label.
   heroPhoto: {
-    src: "",
-    webp: "",
-    source: "",   // record only, never shown: who took or made it
-    licence: ""   // record only, never shown: commercial licence and model releases
+    src: "assets/img/photos/corridor-1400.jpg",
+    webp: "assets/img/photos/corridor-900.webp 900w, assets/img/photos/corridor-1400.webp 1400w, assets/img/photos/corridor-2000.webp 2000w",
+    // record only, never shown: who took it, and what we changed
+    source: "Photo by Arturo Esparza on Unsplash (unsplash.com/photos/ruHzyEwwZgo), downloaded 4 December 2026. Retouched by us: a person sitting in the background removed, a roadside billboard cropped off, colours graded",
+    // record only, never shown: the licence, and model releases
+    licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit (we credit the photographer in the footer anyway). No people in the photo after retouching, so no model release is needed"
+  },
+  sectionPhotos: {
+    experience: {
+      src: "assets/img/photos/lab-glassware-1280.jpg",
+      webp: "assets/img/photos/lab-glassware-800.webp 800w, assets/img/photos/lab-glassware-1280.webp 1280w, assets/img/photos/lab-glassware-1800.webp 1800w",
+      source: "Photo by Hans Reniers on Unsplash (unsplash.com/photos/lQGJCMY5qcM), downloaded 4 December 2026. Cropped and colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. Laboratory glassware only: no people, no brand names"
+    },
+    treatments: {
+      src: "assets/img/photos/operating-room-1280.jpg",
+      webp: "assets/img/photos/operating-room-800.webp 800w, assets/img/photos/operating-room-1280.webp 1280w, assets/img/photos/operating-room-1800.webp 1800w",
+      source: "Photo by Arseny Togulev on Unsplash (unsplash.com/photos/DE6rYp1nAho), downloaded 4 December 2026. Colour-graded by us",
+      licence: "Unsplash License (unsplash.com/license): free to use, including commercially, without asking permission or giving credit. An empty operating room: no people, no brand names, no hospital named"
+    }
   },
 
   contact: {

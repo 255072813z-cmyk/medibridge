@@ -32,6 +32,7 @@ window.MB_CONTENT["zh-CN"] = {
 
   ui: {
     skipLink: "跳到正文",
+    photoLabel: "示意图",    // on the section photos (config.js sectionPhotos)
     draftBanner: "预览版本。标有 [TO BE FILLED] 的信息仍在确认中；标有 [TO BE IMPLEMENTED] 的服务暂未开通。所有数字在正式上线前都会重新核实。",
     menu: "菜单",
     closeMenu: "关闭",
@@ -99,7 +100,7 @@ window.MB_CONTENT["zh-CN"] = {
     ],
     verify: "您不必相信我们的承诺。您可以核实我们的流程。",
     // The photo itself is set in config.js (heroPhoto). It is illustrative only — never present the people in it as our team.
-    photoLabel: "示意图（AI 生成）"    // shown under the photo; required whenever there is one. A real, licensed photo: "Illustrative photo"
+    photoLabel: "示意图"    // shown on the photo; required whenever there is one. An AI-generated image: "示意图（AI 生成）"
   },
 
   empathy: {
@@ -1440,7 +1441,9 @@ window.MB_CONTENT["zh-CN"] = {
       "本声明不限制我们在与您签订的合同中承担的责任。"
     ],
     noTracking: "本网站不使用 Cookie，不做任何追踪，也不在您的浏览器中存储任何内容。",
-    copyright: "© {{year}} {{companyName}}"
+    copyright: "© {{year}} {{companyName}}",
+    // shown only while a photo is on the page; name the photographers of the photos in config.js
+    photoCredit: "照片：Arturo Esparza、Hans Reniers、Arseny Togulev，来自 Unsplash。"
   },
 
   floating: { whatsapp: "WhatsApp 联系我们", fallback: "联系我们" },

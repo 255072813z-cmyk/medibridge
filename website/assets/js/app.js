@@ -435,6 +435,29 @@
       sectionHead(id, eyebrow, title, intro);
   }
   var sectionClose = "</div></section>";
+  // Real photos (config.js heroPhoto and sectionPhotos; README, section 8): decorative (empty alt), never behind text,
+  // always labelled "Illustrative photo" / "示意图". The box is set in CSS; width and height only reserve the space.
+  function photoPicture(key, sizes, first) {
+    var src = cfg(key + ".src"), webp = cfg(key + ".webp");
+    return "<picture>" + (blank(webp) ? "" : '<source type="image/webp" srcset="' + esc(webp) + '" sizes="' + sizes + '">') +
+      '<img src="' + esc(src) + '" alt="" width="1600" height="1000" decoding="async"' + (first ? ' fetchpriority="high"' : ' loading="lazy"') + "></picture>";
+  }
+  function anyPhoto() {
+    var sp = CONFIG.sectionPhotos || {};
+    return !blank(cfg("heroPhoto.src")) || Object.keys(sp).some(function (k) { return !blank(cfg("sectionPhotos." + k + ".src")); });
+  }
+  // A section that opens with its heading on teal beside a photo (config.js sectionPhotos). On wide screens the photo
+  // fills the rest of the band to the edge of the window and fades into the teal; on phones it is a band above the
+  // heading. Without a photo, the section gets its usual plain heading.
+  function sectionOpenPhoto(id, cls, eyebrow, title, intro, key) {
+    var k = "sectionPhotos." + key;
+    if (blank(cfg(k + ".src"))) return sectionOpen(id, cls, eyebrow, title, intro);
+    return '<section id="' + id + '" class="section section--photo ' + (cls || "") + '" aria-labelledby="' + id + '-title">' +
+      '<div class="sphoto"><div class="sphoto__media" aria-hidden="true">' + photoPicture(k, "(min-width: 980px) 62vw, 100vw") +
+      '<p class="photo-label">' + esc(C.ui.photoLabel) + "</p></div>" +
+      '<div class="container sphoto__inner"><div class="sphoto__panel">' + sectionHead(id, eyebrow, title, intro) + "</div></div></div>" +
+      '<div class="container">';
+  }
   // Two columns on wide screens: the heading stays in view on the left while the content scrolls on the right.
   function sectionOpenSplit(id, cls, eyebrow, title, intro, aside) {
     return '<section id="' + id + '" class="section section--split ' + (cls || "") + '" aria-labelledby="' + id + '-title">' +
@@ -562,6 +585,7 @@
       '<div class="footer__legal">' + paras(F.disclaimer) +
       '<p class="footer__notrack">' + icon("lock") + "<span>" + fmt(F.noTracking) + "</span></p>" +
       '<p class="footer__company">' + fmt(F.company) + "</p>" +
+      (anyPhoto() && !blank(F.photoCredit) ? '<p class="footer__credit">' + fmt(F.photoCredit) + "</p>" : "") +
       '<p class="footer__copy">' + fmt(F.copyright) + "</p></div>" +
       "</div></footer>";
   }
@@ -578,26 +602,23 @@
   // ---------------------------------------------------------------------------
   // Home page sections
   // ---------------------------------------------------------------------------
-  // Optional illustrative photo (config.js heroPhoto): framed beside the headline, decorative (empty alt), always labelled.
-  // Without a photo the same frame holds our own line drawing of a laboratory bench: instruments only, no people, and
-  // plainly a drawing, so it carries no label (README, section 8).
+  // Hero photo (config.js heroPhoto): a real photo that fills the right of the first screen to the edge of the window
+  // and fades into the teal, so the text stays on solid teal; on phones, a band above the headline. Decorative (empty
+  // alt) and labelled. Without a photo, a frame beside the headline holds our own line drawing of a laboratory bench:
+  // instruments only, no people, and plainly a drawing, so it carries no label (README, section 8).
   function renderHeroPhoto() {
-    var src = cfg("heroPhoto.src"), webp = cfg("heroPhoto.webp");
-    if (blank(src)) {
+    if (blank(cfg("heroPhoto.src"))) {
       return '<div class="hero__visual hero__visual--art" aria-hidden="true"><picture>' +
         '<img src="assets/img/hero/hero-scene.svg" alt="" width="1200" height="900" decoding="async" fetchpriority="high"></picture></div>';
     }
-    var sizes = "(min-width: 1240px) 548px, (min-width: 980px) 45vw, calc(100vw - 32px)";
-    return '<div class="hero__visual" aria-hidden="true"><picture>' +
-      (blank(webp) ? "" : '<source type="image/webp" srcset="' + esc(webp) + '" sizes="' + sizes + '">') +
-      '<img src="' + esc(src) + '" alt="" width="1008" height="756" decoding="async" fetchpriority="high"></picture>' +
-      '<p class="hero__photo-label">' + fmt(C.hero.photoLabel) + "</p></div>";
+    return '<div class="hero__visual hero__visual--bg" aria-hidden="true">' + photoPicture("heroPhoto", "(min-width: 980px) 62vw, 100vw", true) +
+      '<p class="photo-label">' + fmt(C.hero.photoLabel) + "</p></div>";
   }
 
   function renderHero() {
     var h = C.hero;
     var photo = renderHeroPhoto();
-    return '<section class="hero' + (photo ? " hero--photo" : "") + '" aria-labelledby="hero-title">' + HERO_ART +
+    return '<section class="hero' + (photo ? " hero--photo" : "") + (blank(cfg("heroPhoto.src")) ? "" : " hero--bg") + '" aria-labelledby="hero-title">' + HERO_ART +
       '<div class="container hero__grid">' +
       '<div class="hero__main">' +
       '<p class="eyebrow">' + fmt(h.eyebrow) + "</p>" +
@@ -791,7 +812,7 @@
       return '<article class="card"><div class="card__icon">' + icon(m.icon) + "</div>" +
         '<h3 class="card__title">' + fmt(m.title) + "</h3><p>" + fmt(m.text) + "</p></article>";
     }).join("") + "</div>";
-    return sectionOpen("experience", "section--paper deco deco--hills deco--lab", s.eyebrow, s.title, s.intro) +
+    return sectionOpenPhoto("experience", "section--paper deco deco--hills", s.eyebrow, s.title, s.intro, "experience") +
       items + '<h3 class="subhead">' + fmt(s.moreTitle) + "</h3>" + more + sectionClose;
   }
 
@@ -913,7 +934,7 @@
         "<div><dt>" + esc(T.labels.stay) + "</dt><dd>" + fmt(t.stay) + "</dd></div>" +
         "<div><dt>" + esc(T.labels.where) + "</dt><dd>" + fmt(t.where) + "</dd></div></dl></article>";
     }).join("");
-    return sectionOpen("treatments", "section--paper deco deco--clouds-paper deco--hills", T.eyebrow, T.title, T.intro) +
+    return sectionOpenPhoto("treatments", "section--paper deco deco--hills", T.eyebrow, T.title, T.intro, "treatments") +
       '<div class="grid grid--3">' + cards + "</div>" + sectionClose;
   }
 

@@ -38,6 +38,7 @@ window.MB_CONTENT["en-GB"] = {
 
   ui: {
     skipLink: "Skip to main content",
+    photoLabel: "Illustrative photo",    // on the section photos (config.js sectionPhotos)
     draftBanner: "Preview version. Details marked [TO BE FILLED] are still being confirmed; services marked [TO BE IMPLEMENTED] are not available yet. Every figure is re-checked before launch.",
     menu: "Menu",
     closeMenu: "Close",
@@ -105,7 +106,7 @@ window.MB_CONTENT["en-GB"] = {
     ],
     verify: "You don’t have to trust our promises. You can verify our process.",
     // The photo itself is set in config.js (heroPhoto). It is illustrative only — never present the people in it as our team.
-    photoLabel: "Illustrative image (AI-generated)"    // shown under the photo; required whenever there is one. A real, licensed photo: "Illustrative photo"
+    photoLabel: "Illustrative photo"    // shown on the photo; required whenever there is one. An AI-generated image: "Illustrative image (AI-generated)"
   },
 
   empathy: {
@@ -1446,7 +1447,9 @@ window.MB_CONTENT["en-GB"] = {
       "This notice doesn’t limit the responsibilities we take on in our contract with you."
     ],
     noTracking: "This website uses no cookies and no tracking, and stores nothing in your browser.",
-    copyright: "© {{year}} {{companyName}}"
+    copyright: "© {{year}} {{companyName}}",
+    // shown only while a photo is on the page; name the photographers of the photos in config.js
+    photoCredit: "Photos: Arturo Esparza, Hans Reniers and Arseny Togulev, on Unsplash."
   },
 
   floating: { whatsapp: "WhatsApp us", fallback: "Contact us" },

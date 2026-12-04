@@ -170,22 +170,46 @@ const flat = (s) => s.replace(/\n/g, " / ");
     check("‘With you’ sits between ‘If you’re waiting’ and the safety section, with six moments",
       !!wy && wy.n === 6 && wy.heads === 6 && wy.prev === "if-youre-waiting" && wy.next === "right-for-you", JSON.stringify(wy));
     check("‘With you’: every moment links to a section on this page", !!wy && wy.ok, wy && wy.links);
-    // the hero frame: no photo is configured, so it holds our own line drawing — decorative, and with no photo label
-    await page.waitForFunction(() => { const i = document.querySelector(".hero__visual img"); return !!i && i.complete; }, null, { timeout: 5000 }).catch(() => {});
-    const art = await page.evaluate(() => {
-      const v = document.querySelector(".hero__visual"), img = v && v.querySelector("img");
-      return v && { art: v.classList.contains("hero__visual--art"), src: img && img.getAttribute("src"), alt: img && img.getAttribute("alt"),
-        hidden: v.getAttribute("aria-hidden"), label: !!document.querySelector(".hero__photo-label"), loaded: !!img && img.naturalWidth > 0 };
-    });
-    check("hero frame shows our line drawing (decorative, loaded, no photo label)", !!art && art.art && art.src === "assets/img/hero/hero-scene.svg" &&
-      art.alt === "" && art.hidden === "true" && !art.label && art.loaded, JSON.stringify(art));
-    // professional scenes in the top margin of two sections (wide screens only), ending above the section head
-    const scenes = await page.evaluate(() => [["experience", "lab-bench.svg"], ["what-to-expect", "hospital-imaging.svg"]].map(([id, file]) => {
+    // real photos (config.js heroPhoto, sectionPhotos): decorative, loaded, labelled, and never behind any text.
+    // The hero photo runs to the right edge of the window; the text column beside it stays on solid teal.
+    const photoAt = async (sel) => {
+      await page.locator(sel).scrollIntoViewIfNeeded();
+      await page.waitForFunction((sel) => { const i = document.querySelector(sel + " img"); return !!i && i.complete && i.naturalWidth > 0; }, sel, { timeout: 8000 }).catch(() => {});
+      return page.evaluate((sel) => {
+        const v = document.querySelector(sel), img = v && v.querySelector("img"), lab = v && v.querySelector(".photo-label");
+        const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+        const pic = v && box(v.querySelector("picture"));
+        // text that overlaps the visible part of the photo (the first 40px of the photo are solid teal)
+        const scope = v.closest("section"), over = [];
+        scope.querySelectorAll("h1, h2, p, a, li").forEach((e) => {
+          if (v.contains(e) || !e.textContent.trim()) return;
+          const r = box(e);
+          if (r.r > pic.l + 40 && r.l < pic.r && r.b > pic.t && r.t < pic.b - 1 && getComputedStyle(e).visibility !== "hidden") over.push(e.tagName + ":" + e.textContent.trim().slice(0, 30));
+        });
+        return { alt: img.getAttribute("alt"), hidden: v.getAttribute("aria-hidden"), loaded: img.complete && img.naturalWidth > 0, src: img.currentSrc.split("/").pop(),
+          label: lab ? lab.textContent.trim() : "", labelIn: lab ? (box(lab).l >= pic.l && box(lab).r <= pic.r + 1 && box(lab).b <= pic.b + 1) : false,
+          right: Math.round(pic.r), win: document.documentElement.clientWidth, over: over };
+      }, sel);
+    };
+    const hp = await photoAt(".hero__visual--bg");
+    check("hero: a real photo runs to the right edge of the window, decorative, loaded, labelled ‘Illustrative photo’, with no text over it",
+      hp.alt === "" && hp.hidden === "true" && hp.loaded && /^corridor-/.test(hp.src) && hp.label === "Illustrative photo" && hp.labelIn && hp.right === hp.win && !hp.over.length, JSON.stringify(hp));
+    check("hero: no line drawing, globe or clouds behind the photo", await page.locator(".hero__visual--art").count() === 0 &&
+      await page.evaluate(() => getComputedStyle(document.querySelector(".hero__art")).display === "none" && getComputedStyle(document.querySelector(".hero"), "::before").display === "none"));
+    for (const [id, file] of [["experience", "lab-glassware-"], ["treatments", "operating-room-"]]) {
+      const sp = await photoAt("#" + id + " .sphoto__media");
+      check("‘" + id + "’ opens with its heading on teal beside a real photo (decorative, loaded, labelled, no text over it)",
+        sp.alt === "" && sp.hidden === "true" && sp.loaded && sp.src.indexOf(file) === 0 && sp.label === "Illustrative photo" && sp.labelIn && sp.right === sp.win && !sp.over.length &&
+        await page.locator("#" + id + " .sphoto__panel #" + id + "-title").count() === 1, JSON.stringify(sp));
+    }
+    check("footer names the photographers", /Photos: Arturo Esparza, Hans Reniers and Arseny Togulev, on Unsplash\./.test(await page.locator(".footer__credit").innerText()));
+    // the scanner scene in the top margin of ‘what to expect’ (wide screens only), ending above the section head
+    const scenes = await page.evaluate(() => [["what-to-expect", "hospital-imaging.svg"]].map(([id, file]) => {
       const sec = document.getElementById(id), cs = getComputedStyle(sec, "::after");
       const bottom = parseFloat(cs.top) + parseFloat(cs.height), head = sec.querySelector(".section__head").getBoundingClientRect().top - sec.getBoundingClientRect().top;
       return id + ":" + (cs.backgroundImage.indexOf(file) !== -1 && cs.display === "block" && bottom <= head - 12 ? "ok" : cs.display + " " + cs.backgroundImage.slice(-40) + " ends " + bottom + ", head " + head);
     }));
-    check("laboratory and hospital scenes are drawn in the top margin of ‘experience’ and ‘what to expect’, above the heading", scenes.every((x) => /:ok$/.test(x)), scenes.join(" | "));
+    check("the hospital scene is drawn in the top margin of ‘what to expect’, above the heading", scenes.every((x) => /:ok$/.test(x)), scenes.join(" | "));
 
     // form: what is asked, and what is required
     check("form is in three numbered groups", (await page.locator("#enquiry .enquiry__group-title").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim()).join(" | ") ===
@@ -285,7 +309,8 @@ const flat = (s) => s.replace(/\n/g, " / ");
       await page.locator("#hospitals .hcard__strengths").count() === 7);
     check("中文: ‘With you’ has its title and six moments", (await page.locator("#with-you-title").innerText()).trim() === "每一步，您都不是一个人" &&
       await page.locator("#with-you .moment").count() === 6);
-    check("中文: hero shows the line drawing, with no photo label", await page.locator(".hero__visual--art img").count() === 1 && await page.locator(".hero__photo-label").count() === 0);
+    check("中文: every photo is labelled 示意图", (await page.locator(".photo-label").allInnerTexts()).map((t) => t.trim()).join("|") === "示意图|示意图|示意图");
+    check("中文: footer names the photographers", /照片：Arturo Esparza、Hans Reniers、Arseny Togulev，来自 Unsplash。/.test(await page.locator(".footer__credit").innerText()));
     const ver = await page.locator(".verify").innerText();
     check("中文: the ‘verify first’ card is all in Chinese (apart from the [TO BE FILLED] markers)",
       /注册地/.test(ver) && /无需注册/.test(ver) && !/registered in|Available now|Our complaints procedure|Our staff standards/.test(ver), ver.slice(0, 120));

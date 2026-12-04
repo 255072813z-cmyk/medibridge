@@ -301,10 +301,15 @@ for (const lang of OTHER_LANGS.filter((l) => /^zh/.test(l.code))) {
 const OPTIONAL = new Set(["contact.videoCallBookingUrl", "contact.whatsappDisplay", "heroPhoto.webp"]);
 // without a photo, its source and licence are not needed
 if (blank((CONFIG.heroPhoto || {}).src)) for (const k of ["heroPhoto.src", "heroPhoto.source", "heroPhoto.licence"]) OPTIONAL.add(k);
+// the same for the section photos (config.js sectionPhotos); the WebP versions are always optional
+for (const [k, ph] of Object.entries(CONFIG.sectionPhotos || {})) {
+  OPTIONAL.add("sectionPhotos." + k + ".webp");
+  if (blank((ph || {}).src)) for (const f of ["src", "source", "licence"]) OPTIONAL.add("sectionPhotos." + k + "." + f);
+}
 const SKIP_TOP = new Set(["services", "languages", "analytics"]);
 // 这些值在每种语言里都一样（名称、号码、地址、网址、价格），不需要分语言写
-// heroPhoto: file names, and the source and licence notes, which are a record only and never shown on the page
-const LANG_NEUTRAL = /^(brandName|siteUrl|sourcesLastReviewed|heroPhoto\.|contact\.|legal\.|packages\.|company\.(legalName|registrationNumber|registeredAddress)$)/;
+// heroPhoto, sectionPhotos: file names, and the source and licence notes, which are a record only and never shown on the page
+const LANG_NEUTRAL = /^(brandName|siteUrl|sourcesLastReviewed|heroPhoto\.|sectionPhotos\.|contact\.|legal\.|packages\.|company\.(legalName|registrationNumber|registeredAddress)$)/;
 const langCodes = languages.map((l) => l.code);
 const emptyConfig = [];
 const langMaps = [];          // 已按语言分写的设置
@@ -377,6 +382,23 @@ if (!blank(HP.src)) {
     if (blank(get(C, "hero.photoLabel"))) err("[" + code + "] 首屏用了照片，但 hero.photoLabel 是空的——示意照片必须标注（英文版写 “Illustrative photo”，中文版写“示意图”）");
     else if (/\bAI\b/i.test(String((CONFIG.heroPhoto || {}).source || "")) && !/\bAI\b/.test(get(C, "hero.photoLabel"))) err("[" + code + "] heroPhoto.source 写明照片是 AI 生成的，但 hero.photoLabel 没有说明——英文版写 “Illustrative image (AI-generated)”，中文版写“示意图（AI 生成）”");
   }
+}
+// 栏目照片（config.js sectionPhotos：“经验”和“治疗”两节的标题旁）：文件必须存在，照片上必须标注“示意图”
+const SP = CONFIG.sectionPhotos || {};
+const usedSP = Object.keys(SP).filter((k) => !blank((SP[k] || {}).src));
+for (const k of usedSP) {
+  const ph = SP[k];
+  const files = [ph.src].concat(String(ph.webp || "").split(",").map((x) => x.trim().split(/\s+/)[0]).filter(Boolean));
+  for (const f of files) if (!fs.existsSync(path.join(WEB, f))) err("config.js 的 sectionPhotos." + k + " 指向不存在的文件 website/" + f);
+  if (!APP.includes('sectionOpenPhoto("' + k + '"')) warn("config.js 设置了 sectionPhotos." + k + "，但 app.js 里没有哪一节用它（sectionOpenPhoto）");
+}
+if (usedSP.length) for (const [code, C] of Object.entries(ALL)) {
+  if (blank(get(C, "ui.photoLabel"))) err("[" + code + "] 栏目用了照片，但 ui.photoLabel 是空的——示意照片必须标注（英文版写 “Illustrative photo”，中文版写“示意图”）");
+  else if (usedSP.some((k) => /\bAI\b/i.test(String(SP[k].source || ""))) && !/\bAI\b/.test(get(C, "ui.photoLabel"))) err("[" + code + "] sectionPhotos 里有 AI 生成的照片，但 ui.photoLabel 没有说明——英文版写 “Illustrative image (AI-generated)”，中文版写“示意图（AI 生成）”");
+}
+// 用了照片，页脚就署上摄影师的名字（footer.photoCredit）；换照片时记得改
+if (!blank(HP.src) || usedSP.length) for (const [code, C] of Object.entries(ALL)) {
+  if (blank(get(C, "footer.photoCredit"))) warn("[" + code + "] 网站用了照片，但 footer.photoCredit 是空的——Unsplash 不强制署名，但我们署上摄影师的名字");
 }
 // 没有照片时，首屏显示我们自己画的线描插画（app.js 里写死的文件名）
 if (blank(HP.src) && !fs.existsSync(path.join(WEB, "assets/img/hero/hero-scene.svg"))) err("首屏没有照片时显示线描插画 website/assets/img/hero/hero-scene.svg，但这个文件不见了");
@@ -464,6 +486,10 @@ out(bold("一、尚未填写的设置（config.js）：" + emptyConfig.length + 
 for (const cp of usedEmpty) out("  · " + cp + dim("  — 文案中 " + tokenUse[cp].length + " 处显示 [TO BE FILLED]"));
 const APP_REST = APP.replace(tokenBlock, "");
 const RECORD_ONLY = { "heroPhoto.source": "首屏照片从哪里来（只作记录，不显示在页面上）", "heroPhoto.licence": "首屏照片的商用授权和肖像授权（只作记录，不显示在页面上）" };
+for (const k of Object.keys(CONFIG.sectionPhotos || {})) {
+  RECORD_ONLY["sectionPhotos." + k + ".source"] = "栏目照片从哪里来（只作记录，不显示在页面上）";
+  RECORD_ONLY["sectionPhotos." + k + ".licence"] = "栏目照片的商用授权和肖像授权（只作记录，不显示在页面上）";
+}
 for (const cp of otherEmpty) {
   const last = cp.split(".").pop();
   out("  · " + cp + dim(OPTIONAL.has(cp) ? "  — 可选" : RECORD_ONLY[cp] ? "  — " + RECORD_ONLY[cp] : APP_REST.includes(last) ? "  — 页面其他位置使用（页脚、套餐价格、分享链接等）" : "  — 文案中暂未使用"));
